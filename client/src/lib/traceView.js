@@ -420,6 +420,7 @@ const DESCRIBE = {
       return [
         changed.length ? `The ${N.profile} changed: ${changed.join(', ')}.` : `The ${N.profile} changed none of the profile’s fields.`,
         s.summary ? 'It rewrote the profile summary, which is what the coach reads.' : null,
+        s.summary === '' ? (s.saved?.summary === false ? 'plato could not confirm that the profile summary was cleared.' : 'It cleared the profile summary.') : null,
         'plato’s code kept your own notes and your lesson lists as they were.',
       ].filter(Boolean).join(' ');
     })(),

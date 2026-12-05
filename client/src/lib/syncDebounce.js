@@ -21,10 +21,7 @@ let _syncTimer = null;
 
 async function getCacheData(syncKey) {
   if (syncKey === 'profile') return getLearnerProfile();
-  if (syncKey === 'profileSummary') {
-    const s = await getLearnerProfileSummary();
-    return s || null;
-  }
+  if (syncKey === 'profileSummary') return getLearnerProfileSummary(null);
   if (syncKey === 'preferences') return getPreferences();
   if (syncKey.startsWith('lessonKB:')) return getLessonKB(syncKey.slice('lessonKB:'.length));
   if (syncKey.startsWith('activities:')) return getActivities(syncKey.slice('activities:'.length));

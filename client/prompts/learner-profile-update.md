@@ -48,6 +48,8 @@ To remove a preference that came from `removedNote` and is no longer supported b
 - Keep a preference's value if another remaining note in `currentProfile.learnerNotes` still supports it (or revise it if only part of the value came from `removedNote`).
 - Only use JSON `null` when `source` is `"learner-removed"` — never for `"learner"` or `"coach"`.
 
+For `name` and `goal`, return the remaining supported text, or `""` if the removed note was its only basis. For `strengths` and `weaknesses`, return the remaining supported entries, or `[]` if none remain. Keep unrelated facts and anything still supported by another note or by the learner’s work. Omitting one of these fields keeps its stored value. Update the summary to match. If removing the note leaves nothing to summarize, return `"summary": ""`. Omitting `summary` keeps the previous text.
+
 ## Rules for the new information
 
 - Read it carefully for ANY clues about the learner.
