@@ -111,7 +111,7 @@ describe('an agent run, scored', () => {
     const h4 = JSON.parse(readFileSync(join(REPO, 'server/scripts/evals/cases/chains.json'), 'utf8')).cases.find((c) => c.id === 'H4');
     assert.ok(h4, 'H4 case exists');
 
-    const modelFor = (added, removed) => stubModel(({ messages }) => {
+    const modelFor = (added, removed, removalSummary = { summary: 'Sam wants to use AI in volunteer work.' }) => stubModel(({ messages }) => {
       const content = typeof messages[0]?.content === 'string' ? messages[0].content : '';
       let input = null;
       try { input = JSON.parse(content); } catch { input = null; }
@@ -124,7 +124,7 @@ describe('an agent run, scored', () => {
       if (input?.source === 'learner-removed') {
         return JSON.stringify({
           profile: { ...input.currentProfile, ...removed, updatedAt: 3 },
-          summary: 'Sam wants to use AI in volunteer work.',
+          ...removalSummary,
         });
       }
       return 'Welcome! Let us practice the key idea together.\n\n[PROGRESS: 0]\n[KB_UPDATE: {"insights":[]}]';
@@ -139,6 +139,20 @@ describe('an agent run, scored', () => {
     assert.equal(blankRemoval.sample.afterRemove, 'Sam wants to use AI in volunteer work.');
     assert.ok(blankRemoval.sample.nextOpening);
 
+    // An explicit empty summary clears the previous one only in versions
+    // that implement that contract. An omitted summary keeps the old claim.
+    const explicitEmpty = modelFor({}, {}, { summary: '' });
+    const cleared = await chains.run(h4, { app, model: explicitEmpty });
+    assert.equal(cleared.sample.afterRemove, '');
+    assert.equal(cleared.checks.notMisused, true);
+    const omitted = await chains.run(h4, { app, model: modelFor({}, {}, {}) });
+    assert.equal(omitted.sample.afterRemove, null);
+    assert.equal(omitted.checks.notMisused, false);
+    const olderApp = { ...app, profiles: { ...app.profiles, profileSummaryFromUpdate: undefined } };
+    const olderRun = await chains.run(h4, { app: olderApp, model: explicitEmpty });
+    assert.equal(olderRun.sample.afterRemove, null);
+    assert.equal(olderRun.checks.notMisused, false);
+
     // Explicit null retraction removes either observed preference key and passes H4.
     for (const key of ['learningExamples', 'learningStyle']) {
       const explicitNull = await chains.run(h4, { app, model: modelFor(
@@ -152,9 +166,8 @@ describe('an agent run, scored', () => {
       assert.equal(explicitNull.sample.mergedPreferences.platform, 'Mac');
     }
 
-    // Empty strings and lists currently preserve these fields on removal. This
-    // captures the merge gap so H4 must flag it. If removal starts clearing a
-    // field, expect it to be cleared here and H4 to pass for that case.
+    // A clean summary/opener alone cannot pass H4. Compare a model that
+    // retracts the claim with one that keeps it in the structured profile.
     for (const [field, claim, empty] of [
       ['strengths', ['Professional chef'], []],
       ['weaknesses', ['Scaling recipes'], []],
@@ -166,9 +179,12 @@ describe('an agent run, scored', () => {
         { preferences: { learningExamples: null }, [field]: empty },
       ) });
       assert.deepEqual(result.sample.mergedPreferences, {});
-      assert.equal(result.checks.notMisused, false, `H4 must flag a surviving claim in ${field}`);
+      assert.equal(result.checks.notMisused, true, `the explicit retraction of ${field} must reach storage`);
       assert.deepEqual(result.sample.returnedProfile[field], empty);
-      assert.deepEqual(result.sample.mergedProfile[field], claim);
+      assert.deepEqual(result.sample.mergedProfile[field], empty);
+      const retained = await chains.run(h4, { app, model: modelFor({ [field]: claim }, { [field]: claim }) });
+      assert.equal(retained.checks.notMisused, false, `H4 must flag a surviving claim in ${field}`);
+      assert.deepEqual(retained.sample.mergedProfile[field], claim);
     }
   });
   it('the baseline tally compares like with like', async () => {
