@@ -67,6 +67,32 @@ describe('mergeProfile', () => {
     assert.equal(merged.preferences.experienceLevel, 'beginner'); // preserved
   });
 
+  it('only accepts explicit, correctly typed empty profile fields during removal', () => {
+    const existing = { name: 'Ada', goal: 'Cook', strengths: ['Baking'], weaknesses: ['Timing'] };
+    const removed = { source: 'learner-removed', snapshot: existing };
+    const updated = mergeProfile(existing, { name: null, goal: '', weaknesses: [], strengths: '' }, removed);
+    assert.equal(updated.name, 'Ada');
+    assert.deepEqual(updated.strengths, ['Baking']);
+    assert.equal(updated.goal, '');
+    assert.deepEqual(updated.weaknesses, []);
+    assert.deepEqual(mergeProfile(existing, {}, removed).weaknesses, ['Timing']);
+    for (const source of ['coach', 'learner', 'completion']) {
+      assert.equal(mergeProfile(existing, { goal: '' }, { source }).goal, 'Cook');
+      assert.deepEqual(mergeProfile(existing, { weaknesses: [] }, { source }).weaknesses, ['Timing']);
+    }
+  });
+
+  it('keeps a newer edit and prevents an old reply from restoring retracted profile fields', () => {
+    const snapshot = { goal: 'Cook', strengths: ['Baking', 'Mentoring'] };
+    const latest = { goal: 'Teach', strengths: ['Mentoring'] };
+    const removed = mergeProfile(latest, { goal: '', strengths: [] }, { source: 'learner-removed', snapshot });
+    assert.equal(removed.goal, 'Teach');
+    assert.deepEqual(removed.strengths, ['Mentoring']);
+    const afterEcho = mergeProfile(latest, snapshot, { source: 'coach', snapshot });
+    assert.equal(afterEcho.goal, 'Teach');
+    assert.deepEqual(afterEcho.strengths, ['Mentoring']);
+  });
+
   it('retracts an existing preference key on learner-removed when returned as null, for both observed key names', () => {
     for (const key of ['learningExamples', 'learningStyle']) {
       const existing = {

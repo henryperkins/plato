@@ -243,9 +243,9 @@ export async function saveLearnerProfile(profile) {
   return putSyncData('profile', profile);
 }
 
-export async function getLearnerProfileSummary() {
+export async function getLearnerProfileSummary(ifMissing = '') {
   const data = await fetchSyncData('profileSummary');
-  return data || '';
+  return typeof data === 'string' ? data : ifMissing;
 }
 
 export async function saveLearnerProfileSummary(summary) {

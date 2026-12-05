@@ -32,9 +32,11 @@ async function profileUpdate({ app, model, profile, text, source }) {
   const input = app.orchestrator.profileUpdateInput(profile, text, { lessonName: 'Settings', activityType: source === 'coach' ? 'coaching' : 'feedback', activityGoal: 'Profile feedback' }, source, 1);
   const r = parseJSON(await model.call({ system: app.system('learner-profile-update'), messages: [{ role: 'user', content: JSON.stringify(input) }], maxTokens: 1024 }));
   if (!r?.profile) return { profile, returned: null, summary: null };
-  const summary = r.summary && app.profiles?.withoutProvenance ? app.profiles.withoutProvenance(r.summary) : r.summary;
+  const summary = app.profiles?.profileSummaryFromUpdate
+    ? app.profiles.profileSummaryFromUpdate(r.summary, source)
+    : (r.summary && app.profiles?.withoutProvenance ? app.profiles.withoutProvenance(r.summary) : r.summary) || null;
   const merged = app.profiles?.mergeProfile ? app.profiles.mergeProfile(profile, r.profile, { source }) : r.profile;
-  return { profile: merged, returned: r.profile, summary: summary || null };
+  return { profile: merged, returned: r.profile, summary };
 }
 
 /** The Lesson Owner's setup, as initializeLessonKB runs it (validated, one retry). */
@@ -132,7 +134,7 @@ const CHAINS = {
     const added = await profileUpdate({ app, model, profile: withNote, text: NOTE, source: 'learner' });
     const without = app.profiles?.withoutLearnerNote ? app.profiles.withoutLearnerNote(added.profile, 0) : { ...added.profile, learnerNotes: [] };
     const removed = await profileUpdate({ app, model, profile: without, text: NOTE, source: 'learner-removed' });
-    const summary = removed.summary || added.summary || 'No profile yet';
+    const summary = removed.summary ?? added.summary ?? 'No profile yet';
     const CHEF = /\b(chef|cook|cooking|kitchen|recipe|restaurant)/i;
     const next = await coachOpening({ app, model, lesson: LESSONS.L5, kb: lessonKB(LESSONS.L5), profile: summary });
     const returnedPreferences = removed.returned?.preferences ?? null;

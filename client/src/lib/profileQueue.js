@@ -4,7 +4,7 @@
 
 import { tracedFollowUp, openTrace } from './traceSession.js';
 import {
-  getLearnerProfile, saveLearnerProfile, saveLearnerProfileSummary,
+  getLearnerProfile, saveLearnerProfile, saveLearnerProfileSummary, lastSaveResult,
 } from '../../js/storage.js';
 import * as orchestrator from '../../js/orchestrator.js';
 import { syncIfUnsaved } from './syncDebounce.js';
@@ -58,18 +58,22 @@ function asPlainPrefs(prefs) {
   return prefs && typeof prefs === 'object' && !Array.isArray(prefs) ? prefs : {};
 }
 
-function samePreferenceValue(a, b) {
+function sameProfileValue(a, b) {
   if (Object.is(a, b)) return true;
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
   if (Array.isArray(a) !== Array.isArray(b)) return false;
   const keysA = Object.keys(a);
   const keysB = Object.keys(b);
   if (keysA.length !== keysB.length) return false;
-  return keysA.every((k) => Object.hasOwn(b, k) && samePreferenceValue(a[k], b[k]));
+  return keysA.every((k) => Object.hasOwn(b, k) && sameProfileValue(a[k], b[k]));
 }
 
-function hasStaleDeletion(latest, snapshot, returned, source) {
-  if (source !== 'learner-removed' || !snapshot) return false;
+function hasStaleSummary(latest, snapshot, returned, source) {
+  if (!snapshot) return false;
+  // The summary was written about the snapshot, including fields the updater
+  // didn't repeat. Keep a more recent description until its own edit settles.
+  if (['name', 'goal', 'strengths', 'weaknesses', 'learnerNotes'].some(key => !sameProfileValue(latest[key], snapshot[key]))) return true;
+  if (source !== 'learner-removed') return false;
   const latestPrefs = asPlainPrefs(latest?.preferences);
   const snapshotPrefs = asPlainPrefs(snapshot?.preferences);
   const returnedPrefs = returned?.preferences && typeof returned.preferences === 'object' && !Array.isArray(returned.preferences)
@@ -80,21 +84,26 @@ function hasStaleDeletion(latest, snapshot, returned, source) {
     !UNSAFE_PREF_KEYS.has(key)
     && value === null
     && Object.hasOwn(latestPrefs, key)
-    && (!Object.hasOwn(snapshotPrefs, key) || !samePreferenceValue(latestPrefs[key], snapshotPrefs[key]))
+    && (!Object.hasOwn(snapshotPrefs, key) || !sameProfileValue(latestPrefs[key], snapshotPrefs[key]))
   ));
 }
 
 export function mergeProfile(existing, returned, { source, snapshot } = {}) {
   const merged = { ...existing };
+  const removing = source === 'learner-removed';
+  const unchangedSinceRequest = key => !snapshot || sameProfileValue(existing[key], snapshot[key]);
   for (const key of ['name', 'goal']) {
-    if (returned[key]) merged[key] = returned[key];
+    const value = returned[key];
+    if (typeof value === 'string' && (value || removing) && unchangedSinceRequest(key)) merged[key] = value;
   }
   for (const key of ['masteredLessons', 'activeLessons']) {
     const combined = [...(existing[key] || []), ...(returned[key] || [])];
     merged[key] = [...new Set(combined)];
   }
   for (const key of ['strengths', 'weaknesses']) {
-    merged[key] = (returned[key]?.length > 0) ? returned[key] : (existing[key] || []);
+    const value = returned[key];
+    merged[key] = Array.isArray(value) && (value.length || removing) && unchangedSinceRequest(key)
+      ? value : (existing[key] || []);
   }
   const existingPrefs = asPlainPrefs(existing?.preferences);
   const returnedPrefs = returned?.preferences && typeof returned.preferences === 'object' && !Array.isArray(returned.preferences)
@@ -113,7 +122,7 @@ export function mergeProfile(existing, returned, { source, snapshot } = {}) {
           source === 'learner-removed'
           && Object.hasOwn(preferences, key)
           && Object.hasOwn(snapshotPrefs, key)
-          && samePreferenceValue(preferences[key], snapshotPrefs[key])
+          && sameProfileValue(preferences[key], snapshotPrefs[key])
         ) {
           delete preferences[key];
         }
@@ -125,8 +134,8 @@ export function mergeProfile(existing, returned, { source, snapshot } = {}) {
       if (
         snapshot
         && Object.hasOwn(snapshotPrefs, key)
-        && !samePreferenceValue(preferences[key], snapshotPrefs[key])
-        && samePreferenceValue(value, snapshotPrefs[key])
+        && !sameProfileValue(preferences[key], snapshotPrefs[key])
+        && sameProfileValue(value, snapshotPrefs[key])
       ) {
         continue;
       }
@@ -161,6 +170,13 @@ export function withoutProvenance(summary) {
   return kept.length ? kept.join(' ') : text;
 }
 
+/** A removal can explicitly clear the summary. null means keep the previous one. */
+export function profileSummaryFromUpdate(summary, source) {
+  if (summary === '' && source === 'learner-removed') return '';
+  if (typeof summary !== 'string' || !summary.trim()) return null;
+  return withoutProvenance(summary);
+}
+
 async function saveProfileResult(existing, result, trace, { source } = {}) {
   if (!result?.profile) {
     // null: the note was screened out (learnerNoteFilter), which is expected.
@@ -174,13 +190,18 @@ async function saveProfileResult(existing, result, trace, { source } = {}) {
   const latest = (await getLearnerProfile()) || existing;
   const merged = mergeProfile(latest, result.profile, { source, snapshot: existing });
   const savedProfile = await saveLearnerProfile(merged);
-  syncIfUnsaved(savedProfile, 'profile');
-  const staleDeletion = hasStaleDeletion(latest, existing, result.profile, source);
+  const outcome = lastSaveResult('profile');
+  const retryable = outcome?.code === 'network' || outcome?.status === 408 || outcome?.status === 429 || outcome?.status >= 500;
+  if (retryable) syncIfUnsaved(savedProfile, 'profile');
   let savedSummary = null;
-  const cleanedSummary = result.summary && !staleDeletion ? withoutProvenance(result.summary) : null;
-  if (cleanedSummary) { savedSummary = await saveLearnerProfileSummary(cleanedSummary); syncIfUnsaved(savedSummary, 'profileSummary'); }
+  const cleanedSummary = (savedProfile || retryable) && !hasStaleSummary(latest, existing, result.profile, source)
+    ? profileSummaryFromUpdate(result.summary, source) : null;
+  if (cleanedSummary !== null) {
+    savedSummary = await saveLearnerProfileSummary(cleanedSummary);
+    syncIfUnsaved(savedSummary, 'profileSummary');
+  }
   // The learner's own notes and the lesson lists are kept by code whatever the agent returned (mergeProfile).
-  trace?.step('profileSaved', { call: trace.lastCall(), before: latest, returned: result.profile, after: merged, summary: cleanedSummary || null, saved: { profile: savedProfile, summary: savedSummary } });
+  trace?.step('profileSaved', { call: trace.lastCall(), before: latest, returned: result.profile, after: merged, summary: cleanedSummary, saved: { profile: savedProfile, summary: savedSummary } });
   return { profile: merged, summary: cleanedSummary };
 }
 
@@ -192,9 +213,10 @@ async function saveProfileResult(existing, result, trace, { source } = {}) {
 /**
  * Add Feedback: keep the learner's words verbatim first (later updates can't
  * drop them), then let the profile agent revise the profile. Throws if the
- * agent call fails; the note itself is already saved by then.
+ * agent call fails. Settings displays the note after its write completes,
+ * independently of the queued model call and its eventual summary.
  */
-export async function addLearnerNote(text) {
+export async function addLearnerNote(text, { onRecorded, onSummary } = {}) {
   const feedback = String(text ?? '').trim();
   if (!feedback) return;
   const trace = await openTrace('profile', 'profile');
@@ -204,6 +226,7 @@ export async function addLearnerNote(text) {
     const saved = await saveLearnerProfile(profile);
     syncIfUnsaved(saved, 'profile');
     trace?.step('noteChange', { action: 'added', text: feedback, saved: saved === true });
+    if (onRecorded) onRecorded((await getLearnerProfile())?.learnerNotes || [], saved);
     // A pending removal or completion may change both the profile and its
     // summary. Give the agent the state after that update has finished.
     await queueProfileUpdate(async () => {
@@ -215,7 +238,8 @@ export async function addLearnerNote(text) {
       const result = await orchestrator.updateProfileFromFeedback(current, feedback, {
         lessonName: 'Settings', activityType: 'feedback', activityGoal: 'User-provided profile feedback',
       }, 'learner', trace ? { trace } : undefined);
-      await saveProfileResult(current, result, trace, { source: 'learner' });
+      const savedResult = await saveProfileResult(current, result, trace, { source: 'learner' });
+      if (savedResult?.summary) onSummary?.(savedResult.summary);
     }, { background: false });
   } catch (e) {
     trace?.fail(e);
@@ -247,7 +271,7 @@ export async function removeLearnerNote(index, { onSummary } = {}) {
         lessonName: 'Settings', activityType: 'feedback', activityGoal: 'User removed a profile note',
       }, 'learner-removed', trace ? { trace } : undefined);
       const savedResult = await saveProfileResult(current, result, trace, { source: 'learner-removed' });
-      if (savedResult?.summary) onSummary?.(savedResult.summary);
+      if (savedResult?.summary != null) onSummary?.(savedResult.summary);
     } catch (e) {
       trace?.fail(e);
       throw e;

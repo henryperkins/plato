@@ -1,5 +1,5 @@
 import { Brand } from '../components/Brand.jsx';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import PasswordField from '../components/PasswordField.jsx';
@@ -34,6 +34,7 @@ export default function Settings() {
   const [username, setUsername] = useState(user?.username || '');
   const [profileSummary, setProfileSummary] = useState('');
   const [learnerNotes, setLearnerNotes] = useState([]);
+  const [noteNotice, setNoteNotice] = useState('');
 
   // Remove one of the learner's notes. The profile agent then revises the
   // profile so it stops following that note (in the background).
@@ -291,16 +292,19 @@ export default function Settings() {
             </Button>
             <TraceButton scope="profile" size="default" what="your notes" />
           </div>
+          <p role="status" className="empty:hidden text-sm text-muted-foreground">{noteNotice}</p>
         </CardContent>
       </Card>
 
       <ProfileFeedbackDialog
         open={feedbackOpen}
         onOpenChange={setFeedbackOpen}
-        onDone={async () => {
-          setProfileSummary(await getLearnerProfileSummary());
-          setLearnerNotes((await getLearnerProfile())?.learnerNotes || []);
+        onRecorded={(notes, saved) => {
+          setLearnerNotes(notes);
+          setNoteNotice(saved ? '' : 'plato couldn’t confirm that your note was saved to your account. Check your notes before submitting it again.');
         }}
+        onSummary={setProfileSummary}
+        onUpdateError={() => setNoteNotice(notice => notice || 'Your note was saved. Its profile update failed.')}
       />
     </div>
   );
@@ -470,22 +474,39 @@ function SignInMethods({ children }) {
   );
 }
 
-function ProfileFeedbackDialog({ open, onOpenChange, onDone }) {
+function ProfileFeedbackDialog({ open, onOpenChange, onRecorded, onSummary, onUpdateError }) {
   const [text, setText] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const savingRef = useRef(false);
 
   const handleSubmit = async () => {
-    if (!text.trim()) return;
-    setSubmitting(true);
+    if (savingRef.current || !text.trim()) return;
+    savingRef.current = true;
+    setSaving(true);
+    setError('');
+    let noteSaved;
     try {
-      await addLearnerNote(text);
-      onOpenChange(false);
-      setText('');
-      if (onDone) onDone();
+      await addLearnerNote(text, {
+        onRecorded(notes, saved) {
+          noteSaved = saved;
+          onRecorded(notes, saved);
+          savingRef.current = false;
+          setSaving(false);
+          setText('');
+          onOpenChange(false);
+        },
+        onSummary,
+      });
     } catch (e) {
       console.error('[plato] Profile feedback failed:', e?.message || e);
-      setSubmitting(false);
-      if (onDone) onDone(); // the note itself was saved; show it
+      if (noteSaved === undefined) {
+        savingRef.current = false;
+        setSaving(false);
+        setError('Couldn’t add your note. Try again.');
+      } else if (noteSaved) {
+        onUpdateError();
+      }
     }
   };
 
@@ -505,14 +526,16 @@ function ProfileFeedbackDialog({ open, onOpenChange, onDone }) {
             rows={4}
             placeholder="e.g. I'm a complete beginner. I use a Chromebook and don't have admin access."
             value={text}
+            readOnly={saving}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); handleSubmit(); } }}
           />
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={handleSubmit} disabled={submitting}>
-            {submitting ? 'Updating...' : 'Submit'}
+          <Button onClick={handleSubmit} disabled={saving || !text.trim()}>
+            {saving ? 'Saving...' : 'Submit'}
           </Button>
         </DialogFooter>
       </DialogContent>

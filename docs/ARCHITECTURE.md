@@ -159,12 +159,21 @@ language directive). What follows is only what the code can't tell you.
   not retract a preference; for `learner-removed`, an explicit JSON `null` for
   an existing preference key deletes that key if its stored value still matches
   the snapshot sent to the updater (so a newer in-flight change is kept).
+  A removal reply can also clear a profile name or goal with `""`, and a
+  strengths or weaknesses list with `[]`. A removal can return an empty summary
+  when no facts remain for the next Coach. Omission keeps the stored value.
+  The updater is asked to retain facts still supported by the learner's other
+  notes or work. A field edited since the model request keeps the newer value.
   Deletion markers (`null`) are never stored, and ordinary learner feedback,
   coach observations, and lesson completions keep the existing additive merge.
   In one client, Add Feedback and Remove save the learner’s note edit
-  immediately. Their agent calls share the lesson profile update queue. Each
-  call reads the profile after the previous update has saved its preferences
-  and summary. If a note has been withdrawn before its add request starts,
+  immediately. Settings closes Add Profile Feedback when the note write
+  returns, shows the note, and accepts another while its summary is updating.
+  A failed direct write is marked unconfirmed and retried in the background.
+  If the model fails after the write succeeds, Settings tells the learner
+  that the note is saved. The agent calls share the lesson profile update
+  queue. Each call reads the profile after the previous update has saved its
+  preferences and summary. If a note has been withdrawn before its add request starts,
   the updater skips it. An older reply that echoes a deleted preference keeps
   it absent.
   Before `learnerNotes`, the next completion rewrote the summary and a
