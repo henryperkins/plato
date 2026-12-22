@@ -71,7 +71,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Type */
 h1, h2 { font-weight: 500; text-wrap: balance; }
-h1 { font-size: clamp(2.75rem, 1.6rem + 5vw, 5.5rem); line-height: 1; letter-spacing: -0.035em; }
+h1 { font-size: clamp(2.75rem, 1.6rem + 4.2vw, 5.5rem); line-height: 1; letter-spacing: -0.035em; }
 h2 { font-size: clamp(2.125rem, 1.3rem + 3.2vw, 4rem); line-height: 1.04; letter-spacing: -0.03em; }
 h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
 p { text-wrap: pretty; }
@@ -85,7 +85,7 @@ h1 .brand, h2 .brand, h3 .brand, .button .brand { font-weight: 800; }
 /* A button is something you say, so it has the learner's bubble shape. */
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.3em;
-  min-height: 3.25rem; padding: 0.75rem 1.5rem;
+  min-height: 3.25rem; padding: 0.75rem 1.25rem;
   border: 1.5px solid var(--button); border-radius: 1.375rem 1.375rem 0.3rem 1.375rem;
   background: var(--button); color: var(--button-text);
   font: 600 1.0625rem/1.25 var(--sans); text-align: center; text-decoration: none; cursor: pointer;
