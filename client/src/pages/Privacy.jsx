@@ -37,8 +37,8 @@ export default function Privacy() {
             </p>
             <ul className="list-disc pl-6 space-y-1 text-muted-foreground">
               <li>
-                <strong>Account information:</strong> Your name, email, username, and hashed password are stored
-                in a secure users table.
+                <strong>Account information:</strong> Your name, email, username, hashed password, role, and group,
+                and anything else your classroom asks for, such as a phone number.
               </li>
               <li>
                 <strong>Lesson conversations:</strong> Chat messages exchanged with the AI coach are stored in
@@ -46,8 +46,14 @@ export default function Privacy() {
                 without losing context.
               </li>
               <li>
-                <strong>Lesson progress:</strong> Your progress and learning profile are maintained separately
-                from the conversation to track your growth and adapt coaching to your needs.
+                <strong>Lesson progress:</strong> Your progress in each lesson, and short notes on what you showed
+                you can do, are kept separately from the conversation.
+              </li>
+              <li>
+                <strong>Learner profile:</strong> As you learn, AI writes a short profile of you: your goals,
+                experience, strengths, what you find hard, how you like to learn, and any support needs you mention.
+                The coach uses it to adapt to you. You can read it, and add or remove your own notes, under Learner
+                Profile in Settings.
               </li>
               <li>
                 <strong>Uploaded images:</strong> When you paste a screenshot into a lesson, it is compressed
@@ -55,6 +61,31 @@ export default function Privacy() {
                 in messages to stay within database size limits.
               </li>
             </ul>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold mb-2">What <Brand /> Records About Your Activity</h2>
+            <p className="text-muted-foreground mb-2"><BrandText>{TRACKING}</BrandText> They cover:</p>
+            <ul className="list-disc pl-6 space-y-1 text-muted-foreground">
+              <li>When you sign in, and when you were last active.</li>
+              <li>The lessons you start and finish, and how far you got.</li>
+              <li>When you open your notifications. Opening them marks every message there as read.</li>
+              <li>Which classroom messages, reminders, and weekly summaries were emailed to you.</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold mb-2">How Your Classroom Contacts You</h2>
+            <p className="text-muted-foreground mb-2">
+              Administrators can send a message to everyone, to a group, or to people they choose. It arrives
+              in <Brand />, by email, or both. Your classroom can also turn on emailed reminders about a lesson you
+              started and a weekly summary of your progress.
+            </p>
+            <p className="text-muted-foreground">
+              You can turn off all three kinds of email under Email in Settings, or with the link in each one. You
+              can’t turn off messages in <Brand />, or emails about your account, such as invitations and password
+              resets. <Brand /> doesn’t send text messages, even if your classroom asks for your phone number.
+            </p>
           </section>
 
           <section>
@@ -68,24 +99,24 @@ export default function Privacy() {
           <section>
             <h2 className="text-lg font-semibold mb-2">Services <Brand /> Uses, and What Each Is Sent</h2>
             <p className="text-muted-foreground mb-2">
-              <BrandText>{TRACKING}</BrandText> These are the outside services it uses. The ones marked
-              &ldquo;only when&rdquo; depend on what your classroom has turned on.
+              These are the outside services <Brand /> uses. The ones marked &ldquo;only when&rdquo; depend on what
+              your classroom has turned on.
             </p>
             <dl className="space-y-2 text-muted-foreground">
               {Object.entries(SERVICES).map(([id, svc]) => (
                 <div key={id}>
                   <dt className="font-medium text-foreground">{svc.name}{svc.when !== 'always' ? ` (only ${svc.when})` : ''}</dt>
-                  <dd>{svc.role} {svc.sent}{svc.note ? ` ${svc.note}` : ''}</dd>
+                  <dd><BrandText>{[svc.role, svc.sent, svc.note].filter(Boolean).join(' ')}</BrandText></dd>
                 </div>
               ))}
             </dl>
             <p className="text-muted-foreground mt-2">
               Amazon states that Bedrock does not use your prompts or responses to train AI models. Review Amazon’s <a
-                href="https://aws.amazon.com/bedrock/data-privacy/"
+                href="https://aws.amazon.com/bedrock/security-privacy-responsible-ai/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline hover:text-foreground"
-              >Bedrock data privacy documentation</a> for details.
+              >Bedrock security and privacy page</a> for details.
             </p>
           </section>
 
@@ -121,19 +152,30 @@ export default function Privacy() {
 
           <section>
             <h2 className="text-lg font-semibold mb-2">Data Retention</h2>
+            <p className="text-muted-foreground mb-2">
+              <Brand /> keeps your account, lessons, conversations, and activity until your account is deleted. Nothing
+              in them expires on its own. To have your account deleted, contact your <Brand /> administrator.
+            </p>
             <p className="text-muted-foreground">
-              Your account, lessons, and chat history are retained as long as your account is active. If you wish
-              to delete your data, contact your <Brand /> administrator.
+              Deleting your account also deletes your lessons, conversations, images, and learner profile. It doesn’t
+              delete the invitation you signed up with, which holds your email and any details you gave with it, or
+              the audit log, which holds your name, email, and sign-ins. If your classroom keeps backups, deleted
+              data stays in them until they expire.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold mb-2">Who Can See Your Data</h2>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground mb-2">
               Your classroom’s administrators and testers can open your lessons, including every conversation with
               the coach, for support and content management purposes. They use a read-only “View as User” feature
               that is logged for audit purposes. They can also see your account and activity, and administrators can
               change your account. Educators can see your account and progress, but not your conversations.
+            </p>
+            <p className="text-muted-foreground">
+              “View as User” also shows them your learner profile, which educators can’t open. All three roles can see
+              when you were last active, and can download a list of members with their account details and progress.
+              Administrators can also keep details and notes about you that you don’t see in <Brand />.
             </p>
           </section>
 
@@ -152,8 +194,9 @@ export default function Privacy() {
 
           <section className="pt-4 border-t">
             <p className="text-xs text-muted-foreground">
-              This page provides transparency about how <Brand /> handles data. It is not a legal privacy policy.
-              If you have questions or concerns about data handling, contact your <Brand /> administrator.
+              This page provides transparency about how <Brand /> handles data. It is not a legal privacy policy,
+              and it doesn’t cover information your classroom collects outside <Brand />. If you have questions or
+              concerns about data handling, contact your <Brand /> administrator.
             </p>
           </section>
         </CardContent>
