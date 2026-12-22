@@ -244,19 +244,19 @@ A code and the lesson’s id. Never conversation text.
 
 ## Outside services, and what each is sent
 
-**plato** has no analytics or tracking.
+**plato** uses no outside analytics or advertising. It keeps its own records of sign-ins, lesson activity and opened notifications.
 
 | Service | Role | Used | What it is sent |
 |---|---|---|---|
 | Amazon Bedrock | Runs the AI model. | always | Each AI call: the agent’s instructions, the context **plato** assembled, the recent conversation, and this message’s images and the text of pages **plato** opened from its links. Received in us-east-2 and processed in a US AWS region (us-east-1, us-east-2 or us-west-2). Amazon does not use prompts or replies to train models. |
 | Claude Haiku 5.5 | The AI model behind every agent. | always | Reached through Amazon Bedrock. Made by Anthropic and run by Amazon; Anthropic doesn’t receive the prompts or replies. Not open source: no truly open model on Amazon Bedrock meets **plato**’s bar yet. |
-| Amazon DynamoDB | **plato**’s database. | always | Accounts, lessons, conversations, images, profiles, and traces. |
+| Amazon DynamoDB | **plato**’s database. | always | Accounts, lessons, conversations, images, profiles, activity records, and traces. |
 | AWS Lambda and API Gateway | Run **plato**’s server code. | always | Every request to **plato** passes through them. |
 | Amazon CloudFront and AWS WAF | Deliver the app and screen incoming traffic. | always | Every request to **plato** passes through them. |
 | Amazon CloudWatch Logs | **plato**’s error log. | always | Error codes with a user id and lesson id. Never conversation text. |
-| Amazon SES | Sends **plato**’s email. | always | Invites, password resets, reminders and digests: your email address, name, and lesson names. Never conversation text. |
+| Amazon SES | Sends **plato**’s email. | always | Your email address, your name, and the text of each email: invites, wait-list updates, password resets, messages from your classroom, reminders, and weekly summaries. Reminders and summaries include your lessons and progress. Never your lesson conversations. |
 | AWS Systems Manager | Holds the server’s settings. | always | Nothing about learners. |
 | Web pages you attach | **plato**’s server reads a page you attach to a message. | when a learner attaches a link | A request for that page from **plato**’s server. The site doesn’t learn who you are. |
 | Your institution’s sign-in (Microsoft Entra) | Signs you in with your institution account. | when the classroom turns on single sign-on | A sign-in request. **plato** receives your name, email and an id; nothing about your lessons is sent. |
-| Slack | Invites and links classroom members. | when the classroom connects Slack | Email addresses, to find or invite members. Never lesson content. |
+| Slack | Invites and links classroom members. | when the classroom connects Slack | Email addresses, to find members and add them to a channel, and invitation messages. Never lesson content. **plato** reads the workspace’s member list (names, emails, and photos) and keeps your Slack member ID. It doesn’t read Slack messages. |
 | WordPress.org and GitHub | Background for lessons about WordPress. | when the classroom turns on the WordPress Info plugin | Search terms written from the lesson (not from your messages) to developer.wordpress.org, make.wordpress.org and api.github.com. |

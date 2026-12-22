@@ -862,6 +862,8 @@ A request the trace can't reproduce means the trace is missing something.
   `docs/HOW_IT_WORKS.md`, which `scripts/generate-how-it-works.js` writes.
   `client/tests/how-it-works.test.js` fails when the doc is out of date, so a
   change to the registry must regenerate it (`npm run docs:how-it-works`).
+  It also holds the sentence on what **plato** records about people
+  (`TRACKING`).
 
 ### Beyond lessons
 One more place is recorded the same way, under its own scope in the
