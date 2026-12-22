@@ -11,6 +11,8 @@ server/data/*.db*
 server/samconfig.toml
 server/client-dist/
 server/client-content/
+# What `cf deploy` builds from the public website.
+site/.cloudflare/
 .github/workflows/deploy.yml
 .github/workflows/deploy-playground.yml
 .DS_Store

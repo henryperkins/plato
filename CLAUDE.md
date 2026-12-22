@@ -8,6 +8,7 @@ Project-level instructions for Claude Code sessions working on **plato**.
 
 - `client/` — React 19 + Vite SPA
 - `server/` — Node.js + Hono, deployed as AWS Lambda (SAM)
+- `site/` — the public website about **plato** (#412): plain HTML and CSS with two small scripts, no build step, not part of the app or its deploy (a push that only changes it or its tests doesn't deploy the app or tag a release). It makes claims about how **plato** works, so a change to grading, limits, the model or the license may need an edit there; `client/tests/site.test.js` checks the ones code can check. → [`site/README.md`](site/README.md)
 - Brand: **plato**, always **bold and lowercase** wherever a person reads it (Blake, 2026-11-25: "vital to the branding"). In the app, `renderMd` bolds it in markdown and `<Brand />` / `<BrandText>` (`client/src/components/Brand.jsx`, `lib/brand.js`) in components; in docs it's `**plato**` (`scripts/brand-docs.js`, checked by `client/tests/brand.test.js`). Never in identifiers, paths, URLs or code (`plato-users`, `/plato/`, `plato.courses`). Browser titles and alt text can't be bold and stay plain.
 
 ## Architecture

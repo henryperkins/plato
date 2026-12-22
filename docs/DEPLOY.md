@@ -132,7 +132,7 @@ gh repo edit my-org/my-plato --visibility private --accept-visibility-change-con
 
 **Create a dispatch token:** In GitHub, generate a fine-grained personal access token with `contents:write` permission scoped to your private fork. Add it to the **public repo** as a secret named `DEPLOY_DISPATCH_TOKEN`. The public repo's trigger workflow uses this token to fire dispatch events at the private fork.
 
-**The trigger workflow** lives in the public repo at `.github/workflows/trigger-deploy.yml` (already included in this project). On push to `main` or `playground`, it fires a `deploy-prod` or `deploy-playground` `repository_dispatch` event at the private fork with the commit SHA as payload.
+**The trigger workflow** lives in the public repo at `.github/workflows/trigger-deploy.yml` (already included in this project). On push to `main` or `playground`, it fires a `deploy-prod` or `deploy-playground` `repository_dispatch` event at the private fork with the commit SHA as payload. A push that only changes the public website (`site/`) or its tests doesn't fire one; the website [deploys on its own](../site/README.md#put-it-online).
 
 **Add a deploy workflow** to your private fork at `.github/workflows/deploy.yml`:
 

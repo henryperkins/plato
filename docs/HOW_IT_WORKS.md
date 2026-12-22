@@ -244,7 +244,7 @@ A code and the lesson’s id. Never conversation text.
 
 ## Outside services, and what each is sent
 
-**plato** uses no outside analytics or advertising. It keeps its own records of sign-ins, lesson activity, and opened notifications.
+**plato** uses no outside analytics or advertising. It keeps its own records of sign-ins, lesson activity and opened notifications.
 
 | Service | Role | Used | What it is sent |
 |---|---|---|---|

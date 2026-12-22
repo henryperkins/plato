@@ -31,7 +31,7 @@ function walk(dir, out = []) {
 }
 const files = (...dirs) => dirs.flatMap((d) => walk(join(REPO, d))).map((f) => ({ path: relative(REPO, f), text: readFileSync(f, 'utf8') }));
 
-const { ACCESS, AGENTS, STEPS, RULES, THRESHOLDS, EVENTS, SERVICES, CONTEXT_FIELDS, PROMPT_PARTS, SOURCES } = await import('../src/lib/transparency.js');
+const { AGENTS, STEPS, RULES, THRESHOLDS, EVENTS, SERVICES, CONTEXT_FIELDS, PROMPT_PARTS, SOURCES } = await import('../src/lib/transparency.js');
 const { ROLES, can } = await import('../../server/src/lib/permissions.js');
 const { buildContext } = await import('../src/lib/lessonEngine.js');
 const { systemPromptParts } = await import('../js/promptAssembly.js');
@@ -254,23 +254,23 @@ describe('outside services', () => {
 });
 
 describe('who can see a learner’s data', () => {
-  // The privacy page lists ACCESS. A role that gains or loses sight of learners
-  // in the server's permission table must be described here too.
-  it('describes every role that can see learners, and no other', () => {
-    assert.ok(ACCESS, 'transparency.js says who can see a learner’s data');
-    assert.deepEqual(Object.keys(ACCESS).sort(), ROLES.filter((r) => can(r, 'users.read')).sort());
-  });
-
-  it('is right about who can change accounts and who can open conversations', () => {
-    assert.ok(ACCESS, 'transparency.js says who can see a learner’s data');
-    for (const [role, a] of Object.entries(ACCESS)) {
-      assert.equal(a.changes, can(role, 'users.write'), `${role}.changes`);
-      assert.equal(a.conversations, can(role, 'impersonation.use'), `${role}.conversations`);
+  // The privacy page names roles in plain words. When the server's permission
+  // table changes who can do one of these, the page has to change with it.
+  it('the privacy page names the roles the server lets in', () => {
+    const page = read('client/src/pages/Privacy.jsx').replace(/\s+/g, ' ');
+    const says = {
+      'impersonation.use': [['admin', 'tester'], /administrators and testers can open your lessons/],
+      'users.write': [['admin'], /administrators can change your account/],
+      'users.read': [['admin', 'educator', 'tester'], /All three roles can see when you were last active/],
+    };
+    for (const [permission, [roles, words]] of Object.entries(says)) {
+      assert.deepEqual(ROLES.filter((r) => can(r, permission)).sort(), roles, permission);
+      assert.match(page, words, permission);
     }
   });
 });
 
-describe('what plato measures', () => {
+describe('what plato records about people', () => {
   it('nothing claims plato has no tracking', () => {
     // The server records sign-ins (user_login), last activity (lastActiveAt)
     // and opened notifications (notify:state), so that claim would be false.

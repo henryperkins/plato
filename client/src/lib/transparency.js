@@ -263,17 +263,12 @@ export const SERVICES = Object.freeze({
   wordpress: { name: 'WordPress.org and GitHub', role: 'Background for lessons about WordPress.', plugin: 'wordpress-info', when: 'when the classroom turns on the WordPress Info plugin', sent: 'Search terms written from the lesson (not from your messages) to developer.wordpress.org, make.wordpress.org and api.github.com.' },
 });
 
-/** What plato measures, wherever it's said: /privacy, the Trace, docs/HOW_IT_WORKS.md. */
-export const MEASUREMENT = 'plato uses no outside analytics or advertising. It keeps its own records of sign-ins, lesson activity, and opened notifications.';
-
 /**
- * Which roles can see a learner's account details, progress, and activity,
- * and what else each can do: `changes` is changing account details,
- * `conversations` is View as User. client/tests/transparency.test.js checks it
- * against the server's permissions (server/src/lib/permissions.js).
+ * What plato itself records about people, in the words the public website
+ * uses too (site/open-source.html); client/tests/site.test.js keeps them the
+ * same. A sign-in is an audit-log entry: the account, its email and the time,
+ * without an IP address or device. Lesson activity is the lesson records and
+ * the activity fields on the account. Opened notifications are the times under
+ * `read` in notify:state.
  */
-export const ACCESS = Object.freeze({
-  admin: { who: 'Administrators', changes: true, conversations: true },
-  educator: { who: 'Educators', changes: false, conversations: false },
-  tester: { who: 'Testers', changes: false, conversations: true },
-});
+export const TRACKING = 'plato uses no outside analytics or advertising. It keeps its own records of sign-ins, lesson activity and opened notifications.';

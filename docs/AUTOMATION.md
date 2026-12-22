@@ -233,7 +233,8 @@ to `main` triggers `.github/workflows/trigger-deploy.yml`, which fires a
 `deploy-prod` dispatch to the private fork; pushing to `playground` fires
 `deploy-playground`. The private fork's `deploy.yml` / `deploy-playground.yml`
 listen for those events, check this repo out at the dispatched SHA, and run SAM
-deploy.
+deploy. A push that only changes the public website (`site/`) or its tests fires
+neither: the website [deploys on its own](../site/README.md#put-it-online).
 
 **Deploy freeze.** Setting the repository variable `DEPLOY_FREEZE=true` stops
 the automatic prod deploy on push to `main` (the workflow logs a warning and
@@ -321,6 +322,7 @@ override via the merge button, just not via `git push origin main`.
 
 Version is tag-based (`Beta-RC-X`). On push to main,
 `.github/workflows/version-bump.yml` creates the next `Beta-RC-N` git tag +
-GitHub release. There's no `version.json` tracked in git — the deploy workflow
-generates it from the latest tag before packaging Lambda. Local dev: no
-version.json means the admin sidebar hides the version label; that's intentional.
+GitHub release, unless the push only changes the public website or its tests.
+There's no `version.json` tracked in git — the deploy workflow generates it
+from the latest tag before packaging Lambda. Local dev: no version.json means
+the admin sidebar hides the version label; that's intentional.

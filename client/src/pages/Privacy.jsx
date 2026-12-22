@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import usePublicBranding from '../hooks/usePublicBranding.js';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { Button } from '@/components/ui/button';
-import { ACCESS, MEASUREMENT, SERVICES } from '../lib/transparency.js';
+import { SERVICES, TRACKING } from '../lib/transparency.js';
 import {
   Card, CardHeader, CardTitle, CardContent,
 } from '@/components/ui/card';
@@ -65,7 +65,7 @@ export default function Privacy() {
 
           <section>
             <h2 className="text-lg font-semibold mb-2">What <Brand /> Records About Your Activity</h2>
-            <p className="text-muted-foreground mb-2"><BrandText>{MEASUREMENT}</BrandText> They cover:</p>
+            <p className="text-muted-foreground mb-2"><BrandText>{TRACKING}</BrandText> They cover:</p>
             <ul className="list-disc pl-6 space-y-1 text-muted-foreground">
               <li>When you sign in, and when you were last active.</li>
               <li>The lessons you start and finish, and how far you got.</li>
@@ -124,8 +124,8 @@ export default function Privacy() {
             <h2 className="text-lg font-semibold mb-2">Trace</h2>
             <p className="text-muted-foreground">
               If you start a trace in a lesson (the Data Trace tab beside its Overview), <Brand /> records what it does
-              behind that lesson until you stop it: the instructions given to the AI model, what was sent and what came back, and
-              what <Brand />’s code did with it. The record is saved with the rest of your lesson data, and you can read
+              behind that lesson until you stop it: the instructions given to the AI model, what was sent and what came back, and what{' '}
+              <Brand />’s code did with it. The record is saved with the rest of your lesson data, and you can read
               and download it from the same Data Trace tab. It includes the first part of any web page you attach.
               Resetting a lesson deletes its trace.
             </p>
@@ -167,20 +167,14 @@ export default function Privacy() {
           <section>
             <h2 className="text-lg font-semibold mb-2">Who Can See Your Data</h2>
             <p className="text-muted-foreground mb-2">
-              The people who run your classroom can see your account details, progress, and activity, and can
-              download them as a list. What else they can do depends on their role:
+              Your classroom’s administrators and testers can open your lessons, including every conversation with
+              the coach, for support and content management purposes. They use a read-only “View as User” feature
+              that is logged for audit purposes. They can also see your account and activity, and administrators can
+              change your account. Educators can see your account and progress, but not your conversations.
             </p>
-            <ul className="list-disc pl-6 space-y-1 text-muted-foreground">
-              {Object.entries(ACCESS).map(([role, a]) => (
-                <li key={role}>
-                  <strong>{a.who}</strong> {a.changes ? 'can' : 'can’t'} change your account
-                  details, {a.changes === a.conversations ? 'and' : 'but'} {a.conversations ? 'can' : 'can’t'} read
-                  your conversations {a.conversations ? 'and' : 'or'} learner profile.
-                </li>
-              ))}
-            </ul>
-            <p className="text-muted-foreground mt-2">
-              Conversations are read with “View as User”, which is read-only, and <Brand /> logs each use.
+            <p className="text-muted-foreground">
+              “View as User” also shows them your learner profile, which educators can’t open. All three roles can see
+              when you were last active, and can download a list of members with their account details and progress.
               Administrators can also keep details and notes about you that you don’t see in <Brand />.
             </p>
           </section>
