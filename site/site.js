@@ -70,21 +70,10 @@ function check(field) {
   return ok;
 }
 
-// Only the first invalid answer moves. All explanations stay until corrected.
 function focusError(field) {
-  const wrap = field.closest('.field');
   field.focus({ preventScroll: true });
-  wrap.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-  if (reducedMotion.matches) return;
-  const input = wrap.querySelector('.t-input');
-  input.classList.remove('is-shaking');
-  void input.offsetWidth;
-  input.classList.add('is-shaking');
+  field.closest('.field').scrollIntoView({ block: 'nearest', behavior: 'instant' });
 }
-
-form.addEventListener('animationend', (event) => {
-  if (event.animationName === 't-input-shake') event.target.classList.remove('is-shaking');
-});
 
 // Safari ignores scroll-margin when Tab moves to a field, which can leave the label
 // or the error off the screen. Other browsers have already made room for both.
@@ -96,7 +85,6 @@ const checked = [message, role[0], name, email];
 form.addEventListener('input', ({ target }) => {
   const field = target.type === 'radio' ? role[0] : target;
   const holder = field.type === 'radio' ? field.closest('fieldset') : field;
-  holder.closest('.field')?.querySelector('.is-shaking')?.classList.remove('is-shaking');
   if (holder.hasAttribute('aria-invalid')) check(field);
   if (send.dataset.state === 'done') resetSend();
   if (unsent.dataset.open === 'true') updateUnsent();

@@ -85,11 +85,11 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 800 }], ['pho
   });
 }
 
-// On a phone or an upright tablet each note goes with the screen it explains. On a
-// desktop all four follow one screen. Both ways, the numbers on the screens match the notes.
-const phoneOrder = ['screen 1', 'note 1', 'screen 2', 'screen 3', 'note 2', 'note 3', 'screen 4', 'note 4'];
+// On a phone or an upright tablet the notes introduce the revision and final screens.
+// On a desktop all four notes follow one screen.
+const phoneOrder = ['screen 1', 'note 1', 'note 2', 'screen 2', 'screen 3', 'note 3', 'note 4', 'screen 4'];
 const desktopOrder = ['screen 1', 'screen 2', 'screen 3', 'screen 4', 'note 1', 'note 2', 'note 3', 'note 4'];
-for (const [width, order] of [[390, phoneOrder], [768, phoneOrder], [991, phoneOrder], [992, desktopOrder], [1280, desktopOrder]]) {
+for (const [width, order] of [[360, phoneOrder], [390, phoneOrder], [768, phoneOrder], [991, phoneOrder], [992, desktopOrder], [1280, desktopOrder]]) {
   test(`the sample lesson's numbers read in order at ${width} px`, async ({ page, siteUrl }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(siteUrl + 'how-it-works.html');
@@ -101,6 +101,12 @@ for (const [width, order] of [[390, phoneOrder], [768, phoneOrder], [991, phoneO
         .map((el) => (el.matches('.pin') ? `screen ${el.textContent}` : `note ${notes.indexOf(el) + 1}`));
     });
     expect(numbers).toEqual(order);
+    if (order === phoneOrder) {
+      for (const note of await page.locator('.notes li:has(.frame)').all()) {
+        const heading = await note.locator('h2').boundingBox();
+        expect((await note.locator('.frame').boundingBox()).y).toBeGreaterThanOrEqual(heading.y + heading.height);
+      }
+    }
   });
 }
 
@@ -148,6 +154,16 @@ test.describe('without JavaScript', () => {
     await expect(builder.locator('[data-icon="a"]')).toHaveCSS('opacity', '1');
     await builder.press('Enter');
     await expect(page.locator('#builder img')).toBeVisible();
+  });
+
+  test('the authored sample stays complete without replay controls', async ({ page, siteUrl }) => {
+    await page.goto(siteUrl);
+    const sample = page.locator('.proof');
+    await expect(sample.getByRole('button')).toHaveCount(0);
+    await expect(sample.locator('.shows:visible')).toHaveCount(3);
+    await expect(sample.locator('figcaption')).toContainText('We highlighted the words that met each objective.');
+    await page.getByRole('link', { name: 'See a lesson' }).click();
+    await expect(page.getByRole('heading', { name: 'One lesson, start to finish' })).toBeVisible();
   });
 
   test('the time field keeps its focus ring visible without JavaScript', async ({ page, siteUrl }) => {
@@ -314,6 +330,26 @@ test('the homepage buttons keep their arrow and share a row on the smallest phon
   }
 });
 
+test('learners can apply from the hero and before the walkthrough questions', async ({ page, siteUrl }) => {
+  const application = 'https://ai-leaders.org/#apply';
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto(siteUrl);
+  const early = page.getByRole('link', { name: 'Apply to AI Leaders' }).first();
+  const lesson = page.getByRole('link', { name: 'See a lesson' });
+  await expect(early).toHaveAttribute('href', application);
+  await expect(early).toBeInViewport({ ratio: 1 });
+  const { y, height } = await early.boundingBox();
+  const primary = await lesson.boundingBox();
+  expect(y).toBeGreaterThanOrEqual(primary.y + primary.height);
+  expect(height).toBeGreaterThanOrEqual(44);
+  await lesson.click();
+  const afterWalkthrough = page.getByRole('link', { name: 'Apply to AI Leaders' }).first();
+  await expect(afterWalkthrough).toHaveAttribute('href', application);
+  const beforeQuestions = await afterWalkthrough.boundingBox();
+  expect(beforeQuestions.height).toBeGreaterThanOrEqual(44);
+  expect(beforeQuestions.y + beforeQuestions.height).toBeLessThan((await page.locator('#quote summary').boundingBox()).y);
+});
+
 test('the lines that close a list start where its text starts', async ({ page, siteUrl }) => {
   for (const file of ['research.html', 'open-source.html', 'privacy.html']) {
     for (const width of [390, 768, 1024, 1280]) {
@@ -401,7 +437,7 @@ test.describe('the highlighter', () => {
       await page.setViewportSize({ width: 375, height: 667 });
       await page.goto(siteUrl);
       await expect.poll(() => unfinished(homepage(page))).toEqual(Array(6).fill('paused'));
-      await page.mouse.wheel(0, 400);
+      await homepage(page).scrollIntoViewIfNeeded();
       await expect.poll(() => unfinished(homepage(page))).toEqual([]);
       expect(await marked(homepage(page))).toBe(true);
     });
@@ -445,31 +481,39 @@ test.describe('the highlighter', () => {
       await expect.poll(() => marked(homepage(page))).toBe(true);
     });
 
-    test('each check draws in sequence as its own sentence is highlighted', async ({ page, siteUrl }) => {
+    test('each check waits for its highlight and finishes before the next one', async ({ page, siteUrl }) => {
       await page.setViewportSize({ width: 375, height: 667 });
       await page.goto(siteUrl);
       const steps = await homepage(page).locator('li').evaluateAll((items) => items.map((item) => {
-        const path = item.querySelector('.t-success-check path');
+        const check = item.querySelector('.t-success-check');
+        const path = check.querySelector('path');
         const [draw] = path.getAnimations();
         const { delay, duration } = draw.effect.getTiming();
         const [highlight] = item.querySelector('mark').getAnimations();
-        const start = highlight.effect.getTiming().delay;
+        const { delay: start, duration: sweep } = highlight.effect.getTiming();
+        const effects = check.getAnimations().map(({ effect }) => ({
+          delay: effect.getTiming().delay,
+          duration: effect.getTiming().duration,
+          opacity: effect.getKeyframes().map((frame) => frame.opacity),
+        }));
         const offset = () => parseFloat(getComputedStyle(path).strokeDashoffset);
         const before = offset();
         // Inspect the paused stroke without relying on real-time frame sampling.
         draw.currentTime = delay + duration / 4;
-        return { start, delay, before, during: offset(), length: Math.ceil(path.getTotalLength()) };
+        return { start, sweep, delay, duration, effects, before, during: offset(), length: Math.ceil(path.getTotalLength()) };
       }));
       expect(steps).toHaveLength(3);
-      let previous = 0;
-      for (const { start, delay, before, during, length } of steps) {
-        expect(delay).toBeGreaterThan(previous);
-        expect(delay - start).toBeCloseTo(480);
+      for (const { start, sweep, delay, duration, effects, before, during, length } of steps) {
+        expect(sweep).toBe(450);
+        expect(delay).toBe(start + sweep);
+        expect(duration).toBe(180);
+        expect(effects).toEqual([{ delay, duration, opacity: ['0', '1'] }]);
         expect(before).toBe(length);
         expect(during).toBeGreaterThan(0);
         expect(during).toBeLessThan(before);
-        previous = delay;
       }
+      expect(steps.map(({ start }) => start)).toEqual([250, 900, 1550]);
+      expect(steps[2].delay + steps[2].duration).toBe(2180);
     });
 
     test('waits inside an answer too', async ({ page, siteUrl }) => {
@@ -486,8 +530,27 @@ test.describe('the highlighter', () => {
       await page.goto(siteUrl);
       await expect.poll(async () => (await unfinished(homepage(page))).includes('running')).toBe(true);
       // Lines that arrive together still go one after another.
-      expect(await homepage(page).locator('li').evaluateAll((all) => all.map((line) => line.style.getPropertyValue('--wait')))).toEqual(['0ms', '450ms', '900ms']);
+      expect(await homepage(page).locator('li').evaluateAll((all) => all.map((line) => line.style.getPropertyValue('--wait')))).toEqual(['0ms', '650ms', '1300ms']);
       await expect.poll(() => unfinished(homepage(page))).toEqual([]);
+      await page.locator('footer').scrollIntoViewIfNeeded();
+      await homepage(page).scrollIntoViewIfNeeded();
+      expect(await marked(homepage(page))).toBe(true);
+      expect(await unfinished(homepage(page))).toEqual([]);
+    });
+
+    test('explicit replay restarts the evidence after the draft and revision', async ({ page, siteUrl }) => {
+      await page.goto(siteUrl);
+      await expect.poll(() => marked(homepage(page))).toBe(true);
+      const next = page.locator('.proof button');
+      await next.press('Enter');
+      await next.press('Enter');
+      const revision = page.locator('.sample-request');
+      expect(await revision.evaluate((el) => el.getAnimations().map(({ effect }) => effect.getTiming().duration))).toEqual([300]);
+      await expect(page.locator('.proof [role="status"]')).toHaveText('Revised request (2 of 3)');
+      await expect(next).toHaveText('Next: evidence');
+      await next.press('Enter');
+      await expect.poll(() => unfinished(homepage(page))).not.toEqual([]);
+      await expect.poll(() => marked(homepage(page))).toBe(true);
     });
 
     test('prints with the words marked, however far down the reader got', async ({ page, siteUrl }) => {
@@ -497,6 +560,44 @@ test.describe('the highlighter', () => {
       await page.emulateMedia({ media: 'print', reducedMotion: 'no-preference' });
       expect(await marked(homepage(page))).toBe(true);
     });
+  });
+
+  test('the sample replay keeps keyboard focus and shows each stage instantly with reduced motion', async ({ page, siteUrl }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(siteUrl);
+    const sample = page.locator('.proof');
+    const next = sample.getByRole('button');
+    const status = sample.getByRole('status');
+    const caption = sample.locator('figcaption');
+    const words = sample.locator('mark').first();
+    await expect(next).toHaveText('Replay sample');
+    await expect(words).toBeVisible();
+    await next.press('Space');
+    const draft = sample.getByRole('img', { name: 'Jordan opens with small talk.' });
+    await expect(draft).toBeVisible();
+    await draft.evaluate((img) => img.decode());
+    await expect(words).toBeHidden();
+    await expect(status).toHaveText('Original draft (1 of 3)');
+    await expect(next).toBeFocused();
+    await expect(caption).toContainText('Sample lesson “Ask for what you need”');
+    await expectAccessible(page, { label: 'the original draft' });
+
+    await next.press('Enter');
+    await expect(status).toHaveText('Revised request (2 of 3)');
+    await expect(draft).toBeHidden();
+    await expect(words).toHaveCSS('background-image', 'none');
+    await expect(sample.locator('.shows:visible')).toHaveCount(0);
+    await expect(next).toBeFocused();
+    expect(await sample.locator('#sample-stage').evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+    await expectAccessible(page, { label: 'the revised request' });
+
+    await next.press('Enter');
+    await expect(status).toHaveText('Words matched to objectives (3 of 3)');
+    await expect(words).toHaveCSS('background-size', '100% 100%');
+    await expect(sample.locator('.shows:visible')).toHaveCount(3);
+    await expect(sample.locator('.t-success-check').first()).toHaveCSS('opacity', '1');
+    await expect(next).toHaveText('Replay sample');
+    await expect(next).toBeFocused();
   });
 
   test('is already done when someone asks for reduced motion', async ({ page, siteUrl }) => {
@@ -541,6 +642,51 @@ test('an answer already open in the page does not animate in on load', async ({ 
   // A transition announces itself on the next frame.
   await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
   expect(await page.evaluate(() => document.documentElement.dataset.builderMoved ?? null)).toBeNull();
+});
+
+test('the default-open lesson builder animates its first and subsequent closes', async ({ page, siteUrl }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(siteUrl + 'how-it-works.html');
+  const builder = page.locator('#builder');
+  const summary = builder.locator('summary');
+  const answer = builder.locator('[data-origin]');
+  const height = () => builder.evaluate((el) => el.offsetHeight);
+  await summary.scrollIntoViewIfNeeded();
+  await answer.locator('img').evaluate(async (img) => { await img.decode(); await document.fonts.ready; });
+  const expanded = await height();
+  await builder.evaluate((el) => {
+    const answer = el.lastElementChild;
+    answer.addEventListener('transitionrun', ({ target, propertyName }) => {
+      if (target !== answer || propertyName !== 'opacity') return;
+      const fade = answer.getAnimations().find((animation) => animation.transitionProperty === 'opacity');
+      el.dataset[el.open ? 'openMs' : 'closeMs'] = fade.effect.getTiming().duration;
+      if (!el.open) {
+        el.dataset.closingHeight = el.offsetHeight;
+        el.dataset.inertWhileClosing = answer.inert;
+      }
+    });
+  });
+
+  for (const close of [1, 2]) {
+    await summary.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.questions > .actions').getByRole('link', { name: 'Talk to us', exact: true })).toBeFocused();
+    await expect(builder).toHaveAttribute('data-close-ms', '150');
+    await expect(builder).toHaveAttribute('data-inert-while-closing', 'true');
+    await expect(answer).toBeHidden();
+    await expect(answer).not.toHaveAttribute('inert', '');
+    expect(Number(await builder.getAttribute('data-closing-height'))).toBeGreaterThan(await height());
+    if (close === 2) break;
+    await builder.evaluate((el) => {
+      delete el.dataset.closeMs;
+      delete el.dataset.closingHeight;
+      delete el.dataset.inertWhileClosing;
+    });
+    await summary.press('Enter');
+    await expect(builder).toHaveAttribute('data-open-ms', '250');
+    await expect.poll(height).toBe(expanded);
+  }
 });
 
 // The rest of the motion is feedback. Everything works the same without it.
@@ -621,8 +767,11 @@ for (const motion of ['no-preference', 'reduce']) {
       await page.locator('form').evaluate((form) => {
         form.addEventListener('transitionrun', ({ target, propertyName }) => {
           if (['height', 'grid-template-rows', 'stroke-dashoffset', 'scale'].includes(propertyName)) target.dataset.moved = 'yes';
+          if (target.matches('.t-error-msg') && propertyName === 'opacity') target.dataset.faded = 'yes';
         });
-        form.addEventListener('animationstart', ({ target }) => { target.dataset.shook = 'yes'; });
+        form.addEventListener('animationstart', ({ target }) => {
+          if (target.matches('.t-input')) target.dataset.shook = 'yes';
+        });
       });
       const meeting = page.getByLabel('I’d like a meeting');
       await meeting.press('Space');
@@ -637,9 +786,13 @@ for (const motion of ['no-preference', 'reduce']) {
       await expect(page.locator('#times')).toBeHidden();
       await send(page);
       await expect(page.locator('#message')).toBeFocused();
-      await expect(page.locator('#message-error')).toHaveCSS('opacity', '1');
+      const error = page.locator('#message-error');
+      await expect(error).toHaveText('Write a message first.');
+      await expect(error).toHaveCSS('opacity', '1');
+      await expect(error).toHaveCSS('transition-duration', moves ? '0.14s' : '0s');
+      await expect(page.locator('#message-error[data-faded]')).toHaveCount(moves ? 1 : 0);
       await expect(page.locator('#when[data-moved], .t-check path[data-moved], .t-radio-dot[data-moved]')).toHaveCount(moves ? 3 : 0);
-      await expect(page.locator('form [data-shook]')).toHaveCount(moves ? 1 : 0);
+      await expect(page.locator('form [data-shook]')).toHaveCount(0);
     });
   });
 }

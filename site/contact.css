@@ -15,11 +15,6 @@
   --radio-dot: 8px;
   --radio-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
   --radio-fill-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --shake-distance: 4px;
-  --shake-overshoot: 2px;
-  --shake-dur-a: 80ms;
-  --shake-dur-b: 60ms;
-  --shake-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --revert-dur: 280ms;
   --loading-btn-swap: 200ms;
   --loading-btn-blur: 2px;
@@ -137,24 +132,11 @@
   .t-input-wrap.is-error .t-error-msg {
     opacity: 1;
     visibility: visible;
-    transition: opacity var(--revert-dur, 280ms) ease-out;
+    transition: opacity 140ms ease-out;
   }
 
   @starting-style {
     .t-input-wrap.is-error .t-error-msg { opacity: 0; }
-  }
-  .t-input.is-shaking {
-    will-change: transform;
-    animation: t-input-shake calc(
-        var(--shake-dur-a) * 2 + var(--shake-dur-b) * 2
-      ) linear;
-  }
-  @keyframes t-input-shake {
-    0%      { transform: translateX(0);                                 animation-timing-function: var(--shake-ease); }
-    28.57%  { transform: translateX(var(--shake-distance));             animation-timing-function: var(--shake-ease); }
-    57.14%  { transform: translateX(calc(var(--shake-distance) * -1)); animation-timing-function: var(--shake-ease); }
-    78.57%  { transform: translateX(var(--shake-overshoot));            animation-timing-function: var(--shake-ease); }
-    100%    { transform: translateX(0); }
   }
 
   .t-loading-btn-label,
@@ -224,7 +206,6 @@
   /* Also stop any transitions in progress when the preference changes. */
   .contact-form * { transition: none !important; }
   .t-panel-slide[inert] { display: none; }
-  .t-input { animation: none !important; transform: none !important; }
   .t-loading-btn-label, .t-loading-btn-icon { scale: none !important; filter: none !important; }
   .t-copy-btn svg { transform: translate(-50%, -50%) !important; filter: none !important; }
 }

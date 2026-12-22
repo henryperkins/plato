@@ -164,10 +164,10 @@ describe('navigation between the public pages', () => {
     assert.match(plain(pitch), /coach adapts/);
     assert.match(plain(pitch), /Educators and employers/);
     assert.match(pitch, /href="contact\.html">Talk to us</);
-    assert.doesNotMatch(pitch, /Apply to/);
+    assert.match(plain(pitch), /Apply to AI Leaders/);
     for (const html of [home, lesson]) {
       const links = [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)].filter(([, , label]) => plain(label) === 'Apply to AI Leaders');
-      assert.deepEqual(links.map(([, href]) => href), ['https://ai-leaders.org/#apply']);
+      assert.deepEqual(links.map(([, href]) => href), Array(2).fill('https://ai-leaders.org/#apply'));
     }
     // The app's own wait-list page doesn't explain AI Leaders.
     for (const [file, html] of Object.entries(pages)) assert.doesNotMatch(html, /plato\.courses\/waitlist/, file);
