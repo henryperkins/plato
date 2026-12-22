@@ -50,7 +50,7 @@ It sends `message`, `role`, `name`, `email`, `organization`, and `meeting`, `tim
 ## Changing the site
 
 - Keep the same navigation in every HTML file, moving `aria-current="page"` to the current page's link. The logo links home.
-- `motion.js` enables touch feedback on all pages, holds each highlight until its whole line is on the screen and syncs the expandable answers with their chevrons. The navigation, answers and highlights work without JavaScript.
+- `motion.js` enables touch feedback on all pages, holds each highlight until its whole line is on the screen and animates the expandable answers. Their chevrons follow the `open` attribute in `styles.css`. The navigation, answers and highlights work without JavaScript.
 - `site.js` runs the contact form. It keeps an unsent message in the tab's `sessionStorage`, so a reload doesn't erase it, and stores nothing else. The native inputs control their own checkmarks and radio dots. The send button only shows success after the inbox accepts the message. The copy button only shows a check after the clipboard accepts the text.
 - Each objective check draws as its sentence is highlighted. When several lines arrive together, `motion.js` sets `--wait` on each so they take turns. Without JavaScript, the row’s `--i` value sets the order. If you change a check’s SVG path, set its `--check-length` to `Math.ceil(path.getTotalLength())` in `styles.css`.
 - Keep motion inside the `prefers-reduced-motion: no-preference` blocks in `styles.css` and `contact.css`. Outside the sample lesson, motion is quick feedback.

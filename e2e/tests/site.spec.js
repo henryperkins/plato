@@ -107,6 +107,8 @@ for (const [width, order] of [[390, phoneOrder], [768, phoneOrder], [991, phoneO
 test('text in the screens is big enough to read on a phone, upright or sideways', async ({ page, siteUrl }) => {
   // How wide each screen was in the app. Its smallest running text was 14 px there.
   const widths = { 'lesson-phone': 390, 'revision-phone': 390, 'overview-phone': 390, 'profile-phone': 370, 'editor-phone': 382 };
+  // Load at a phone's width. Decoding fails while a picture is switching from its desktop screen.
+  await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(siteUrl + 'how-it-works.html');
   await page.locator('details').evaluateAll((panels) => panels.forEach((panel) => { panel.open = true; }));
   await page.locator('main img').evaluateAll((all) => all.forEach((img) => { img.loading = 'eager'; }));
@@ -485,8 +487,16 @@ test('an answer already open in the page does not animate in on load', async ({ 
       if (event.target.closest?.('#builder')) document.documentElement.dataset.builderMoved = 'yes';
     });
   });
-  await page.goto(siteUrl + 'how-it-works.html');
+  // Most visitors see the page before its script arrives, so hold the script until then.
+  let deliver;
+  const seen = new Promise((resolve) => { deliver = resolve; });
+  await page.route('**/motion.js', async (route) => { await seen; await route.continue(); });
+  await page.goto(siteUrl + 'how-it-works.html', { waitUntil: 'commit' });
   await expect(page.locator('#builder img')).toBeVisible();
+  deliver();
+  await page.waitForLoadState();
+  // A transition announces itself on the next frame.
+  await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
   expect(await page.evaluate(() => document.documentElement.dataset.builderMoved ?? null)).toBeNull();
 });
 

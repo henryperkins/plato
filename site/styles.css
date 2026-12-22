@@ -144,7 +144,7 @@ h1 .brand, h2 .brand, .button .brand { font-weight: 800; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .pitch .actions, .questions .actions, .band > .actions { margin-top: 1.875rem; }
 .next { display: inline-block; padding-block: 0.5rem; min-height: 2.75rem; font-weight: 600; text-decoration: none; text-wrap: balance; }
-.next span { white-space: nowrap; }
+.next span, .unbroken { white-space: nowrap; }
 .next svg { vertical-align: -0.22em; }
 .t-learn-chevron { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
 .arrow-stem { vector-effect: non-scaling-stroke; transform-origin: 10px 8px; }
@@ -551,15 +551,10 @@ fieldset[aria-invalid=true] .choices label { border-color: var(--error); box-sha
     /* No will-change: it would freeze each icon's raster at its 0.25 start
        scale, so a large icon scales up blurry and pixelated. */
   }
-  .t-icon-swap[data-state="a"] .t-icon[data-icon="a"],
-  .t-icon-swap[data-state="b"] .t-icon[data-icon="b"] {
-    opacity: 1;
-    filter: blur(0);
-    transform: scale(1);
-  }
-  .t-icon-swap[data-state="a"] .t-icon[data-icon="b"],
-  .t-icon-swap[data-state="b"] .t-icon[data-icon="a"] {
-    opacity: 0;
+  /* The open attribute also hides one icon, above. A state set by the script
+     would nudge the chevrons when it loads. */
+  details[open] .t-icon[data-icon="a"],
+  details:not([open]) .t-icon[data-icon="b"] {
     filter: blur(var(--icon-swap-blur));
     transform: scale(var(--icon-swap-start-scale));
   }

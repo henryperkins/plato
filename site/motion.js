@@ -44,7 +44,6 @@ for (const mark of document.querySelectorAll('mark')) {
 // Add the dropdown styles here so the answers stay readable without the script.
 for (const question of document.querySelectorAll('.questions details')) {
   const answer = question.querySelector('[data-origin]');
-  const chevron = question.querySelector('.t-icon-swap');
   let cleanup;
   let started = false;
 
@@ -61,7 +60,6 @@ for (const question of document.querySelectorAll('.questions details')) {
 
   function sync() {
     const { open } = question;
-    chevron.dataset.state = open ? 'b' : 'a';
     // Leave an answer that starts open unstyled so it doesn't animate in on load.
     if (!started && open) {
       started = true;
