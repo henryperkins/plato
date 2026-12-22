@@ -1,9 +1,9 @@
-import { Brand } from '../components/Brand.jsx';
+import { Brand, BrandText } from '../components/Brand.jsx';
 import { useNavigate } from 'react-router-dom';
 import usePublicBranding from '../hooks/usePublicBranding.js';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { Button } from '@/components/ui/button';
-import { SERVICES } from '../lib/transparency.js';
+import { SERVICES, TRACKING } from '../lib/transparency.js';
 import {
   Card, CardHeader, CardTitle, CardContent,
 } from '@/components/ui/card';
@@ -68,7 +68,7 @@ export default function Privacy() {
           <section>
             <h2 className="text-lg font-semibold mb-2">Services <Brand /> Uses, and What Each Is Sent</h2>
             <p className="text-muted-foreground mb-2">
-              <Brand /> has no analytics or tracking. These are the outside services it uses. The ones marked
+              <BrandText>{TRACKING}</BrandText> These are the outside services it uses. The ones marked
               &ldquo;only when&rdquo; depend on what your classroom has turned on.
             </p>
             <dl className="space-y-2 text-muted-foreground">
@@ -93,7 +93,7 @@ export default function Privacy() {
             <h2 className="text-lg font-semibold mb-2">Trace</h2>
             <p className="text-muted-foreground">
               If you start a trace in a lesson (the Data Trace tab beside its Overview), <Brand /> records what it does
-              behind that lesson until you stop it: the instructions given to the AI model, what was sent and what came back, and what
+              behind that lesson until you stop it: the instructions given to the AI model, what was sent and what came back, and what{' '}
               <Brand />’s code did with it. The record is saved with the rest of your lesson data, and you can read
               and download it from the same Data Trace tab. It includes the first part of any web page you attach.
               Resetting a lesson deletes its trace.
@@ -128,11 +128,12 @@ export default function Privacy() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold mb-2">Administrator Access</h2>
+            <h2 className="text-lg font-semibold mb-2">Who Can See Your Data</h2>
             <p className="text-muted-foreground">
-              Administrators of your <Brand /> instance may have access to user accounts, lessons, and activity for
-              support and content management purposes. In some cases, administrators can view your lessons using
-              a read-only “View as User” feature that is logged for audit purposes.
+              Your classroom’s administrators and testers can open your lessons, including every conversation with
+              the coach, for support and content management purposes. They use a read-only “View as User” feature
+              that is logged for audit purposes. They can also see your account and activity, and administrators can
+              change your account. Educators can see your account and progress, but not your conversations.
             </p>
           </section>
 

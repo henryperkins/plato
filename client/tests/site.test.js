@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { groundVerdict } from '../src/lib/assessment.js';
 import { can } from '../src/lib/permissions.js';
 import { MAX_OBJECTIVES, MIN_OBJECTIVES, MINS_PER_EXCHANGE, MAX_PROGRESS } from '../src/lib/constants.js';
-import { SERVICES } from '../src/lib/transparency.js';
+import { SERVICES, TRACKING } from '../src/lib/transparency.js';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const filenames = readdirSync(new URL('../../site/', import.meta.url)).filter((file) => file.endsWith('.html'));
@@ -17,6 +17,8 @@ const home = pages['index.html'];
 const lesson = pages['how-it-works.html'];
 const open = pages['open-source.html'];
 const plain = (markup) => markup.replace(/<span class="speaker">.*?<\/span>|<[^>]+>/gs, '').replace(/\s+/g, ' ').trim();
+/** A file's text on one line, without markdown's bold. */
+const prose = (path) => read(path).replaceAll('**', '').replace(/\s+/g, ' ');
 const hrefs = (markup) => [...markup.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
 
 /** Whether a quote passes the code check after the AI has accepted it. */
@@ -84,6 +86,17 @@ describe('what the site says matches the code', () => {
     const reads = (permission) => ['admin', 'tester', 'educator', 'learner'].filter((role) => can(role, permission));
     assert.deepEqual(reads('impersonation.use'), ['admin', 'tester']);
     assert.ok(reads('users.read').includes('educator'));
+    // The app's Privacy page has to name the same people.
+    assert.match(prose('client/src/pages/Privacy.jsx'), /administrators and testers can open your lessons, including every conversation with the coach/);
+    assert.match(prose('client/src/pages/Privacy.jsx'), /Educators can see your account and progress, but not your conversations\./);
+  });
+
+  it('the records plato keeps about people, in the same words as the app', () => {
+    assert.ok(plain(open).includes(TRACKING), TRACKING);
+    for (const file of ['client/src/pages/Privacy.jsx', 'client/src/components/chat/TraceTechnology.jsx']) {
+      assert.ok(prose(file).includes('<BrandText>{TRACKING}</BrandText>'), file);
+    }
+    assert.ok(prose('docs/SECURITY_AND_TESTING.md').includes(TRACKING), 'docs/SECURITY_AND_TESTING.md');
   });
 });
 
