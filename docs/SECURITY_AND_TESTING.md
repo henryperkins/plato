@@ -212,7 +212,8 @@ any images, and the text of an attached page. See
   user's records.
 - **Outside services:** every service **plato** sends data to, what it sends, and
   when, is listed in `client/src/lib/transparency.js` and shown on the in-app
-  Privacy page. **plato** has no analytics or tracking.
+  Privacy page. **plato** uses no outside analytics or advertising. It keeps its
+  own records of sign-ins, lesson activity and opened notifications.
 - **Logs** carry error codes with user and lesson IDs, not conversation text
   ([OBSERVABILITY.md](OBSERVABILITY.md)).
 - **Email** content is escaped, headers are sanitized, unsubscribe links are

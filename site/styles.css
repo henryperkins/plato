@@ -1,0 +1,597 @@
+/*
+ * The public site for plato. Three rules hold the look together:
+ *   - Serif type is the coach speaking. Everything else is Geist, as in the app.
+ *   - Yellow marks a learner's words that counted, and nothing else.
+ *   - The name plato is the boldest word wherever it appears (.brand).
+ */
+
+@font-face { font-family: "Geist"; src: url("assets/fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* Same widths as Georgia, for devices that don't have it (Android, Linux). */
+@font-face { font-family: "Gelasio"; src: url("assets/fonts/gelasio.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+:root {
+  --purple: #470d99;
+  --purple-deep: #290759;
+  --lilac: #dccdf3;
+  --tint: #f4effb;
+  --yellow: #ffd93b;
+  --ink: #16101d;
+  --ink-soft: #544a61;
+  --line: #ddd5e8;
+  --outline: #9a77cf; /* 3:1 or more on white, tint and purple */
+  --sans: "Geist", system-ui, sans-serif;
+  --serif: Georgia, "Gelasio", serif;
+  --gutter: clamp(min(1.25rem, 6.25vw), 5vw, 4rem); /* large text doesn't widen it on a phone */
+  --line-length: 38rem; /* under 80 characters of body text */
+  --bubble: 1.75rem 1.75rem 0.375rem 1.75rem;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --press-hover-in: 120ms;
+  --press-hover-out: 200ms;
+  --press-dur: 80ms;
+  --press-release: 150ms;
+  --press-scale: 0.97;
+  --press-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --learn-shift: 2px;
+  --learn-spread: 8deg;
+  --learn-in: 350ms;
+  --learn-out: 350ms;
+  --learn-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dropdown-open-dur: 250ms;
+  --dropdown-close-dur: 150ms;
+  --dropdown-pre-scale: 0.97;
+  --dropdown-closing-scale: 0.99;
+  --dropdown-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --icon-swap-dur: 250ms;
+  --icon-swap-blur: 2px;
+  --icon-swap-start-scale: 0.25;
+  --icon-swap-ease: ease-in-out;
+  --highlight-turn: 450ms;
+  /* The success checks sit beside text, so the lift stays within one line. */
+  --check-opacity-dur: 500ms;
+  --check-rotate-dur: 500ms;
+  --check-rotate-from: 22deg;
+  --check-bob-dur: 500ms;
+  --check-y-amount: 6px;
+  --check-blur-dur: 500ms;
+  --check-blur-from: 2px;
+  --check-path-dur: 500ms;
+  --check-path-delay: 80ms;
+  --check-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-ease-opacity: var(--check-ease-out);
+  --check-ease-rotate: var(--check-ease-out);
+  --check-ease-bob: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --check-ease-path: var(--check-ease-out);
+
+  /* What each section overrides. */
+  --text: var(--ink);
+  --soft: var(--ink-soft);
+  --link: var(--purple);
+  --focus: var(--purple);
+  --button: var(--purple);
+  --button-text: #fff;
+  --button-hover: #35077a;
+  --rule: var(--line);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { display: flex; flex-direction: column; min-height: 100svh; margin: 0; background: #fff; color: var(--text); font: 400 1.0625rem/1.6 var(--sans); }
+main { flex: 1; overflow-wrap: break-word; } /* an address can be wider than a phone with large text */
+h1, h2, p, figure, blockquote, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+section { scroll-margin-top: 1rem; }
+main:focus { outline: none; }
+::selection { background: var(--yellow); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 0.25rem; }
+
+a { color: var(--link); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+.wrap { width: min(100% - 2 * var(--gutter), 72rem); margin-inline: auto; }
+.band { padding-block: clamp(2.75rem, 5.5vw, 5rem); }
+
+.purple, .deep {
+  --text: #fff;
+  --soft: var(--lilac);
+  --link: #fff;
+  --focus: var(--yellow);
+  --button: #fff;
+  --button-text: var(--purple);
+  --button-hover: var(--lilac);
+  --rule: var(--outline);
+  --error: #ffb9ad;
+  background: var(--purple);
+  color: var(--text);
+}
+.deep { background: var(--purple-deep); }
+.tint { --rule: #d3c6e8; background: var(--tint); }
+
+/* Type */
+h1, h2 { font-weight: 500; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 1.3rem + 3.6vw, 4.5rem); line-height: 1.04; letter-spacing: -0.035em; }
+h2, summary { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; }
+p { text-wrap: pretty; }
+.lead { font-size: clamp(1.1875rem, 1.1rem + 0.45vw, 1.4375rem); line-height: 1.5; max-width: 48rem; }
+h1 + .lead { margin-top: 1.25rem; }
+.brand { font-weight: 700; }
+h1 .brand, h2 .brand, .button .brand { font-weight: 800; }
+.coach { font-family: var(--serif); line-height: 1.5; }
+.speaker { display: block; font: 500 0.9375rem/1.4 var(--sans); color: var(--soft); }
+.fine, figcaption, .hint { font-size: 0.9375rem; line-height: 1.5; color: var(--soft); }
+/* The team's own words. In Geist, because only the coach speaks in serif. */
+.quote blockquote { font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.4375rem); font-weight: 500; line-height: 1.4; letter-spacing: -0.012em; }
+.quote blockquote p { text-indent: -0.42em; } /* the opening mark hangs outside the text */
+.quote figcaption { margin-top: 0.75rem; text-wrap: balance; }
+
+/* A button is something you say, so it has the learner's bubble shape. */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.3em;
+  min-height: 3.25rem; padding: 0.75rem 1.25rem;
+  border: 1.5px solid transparent; border-radius: 1.375rem 1.375rem 0.3rem 1.375rem;
+  background: var(--button); color: var(--button-text);
+  font: 600 1.0625rem/1.25 var(--sans); text-align: center; text-decoration: none; cursor: pointer;
+}
+.button:focus-visible { border-radius: 1.375rem 1.375rem 0.3rem 1.375rem; }
+.button:disabled { opacity: 0.6; cursor: progress; }
+.button:is(.quiet, [aria-current]) { background: transparent; color: var(--text); border-color: var(--outline); }
+@media (hover: hover) and (pointer: fine) {
+  .button:not(:disabled):hover { background: var(--button-hover); }
+  .button:is(.quiet, [aria-current]):hover { background: color-mix(in srgb, currentColor 8%, transparent); border-color: var(--text); }
+  .choices label:hover { border-color: #fff; }
+}
+.button.small { min-height: 2.75rem; padding: 0.5rem 1.125rem; font-size: 1rem; border-radius: 1.125rem 1.125rem 0.25rem 1.125rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.pitch .actions, .questions .actions, .band > .actions { margin-top: 1.875rem; }
+.next { display: inline-block; padding-block: 0.5rem; min-height: 2.75rem; font-weight: 600; text-decoration: none; text-wrap: balance; }
+.next span, .unbroken { white-space: nowrap; }
+.next svg { vertical-align: -0.22em; }
+.t-learn-chevron { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
+.arrow-stem { vector-effect: non-scaling-stroke; transform-origin: 10px 8px; }
+.next:hover { text-decoration: underline; }
+.next svg, .button svg { flex: none; width: 1.25rem; height: 1.25rem; }
+
+/* Header */
+/* Each group moves to its own row when large text or zoom leaves no room beside the logo. */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.875rem 0.5rem; padding-top: 1rem; font-size: clamp(0.875rem, 4vw, 1.0625rem); }
+.pages, .account { display: flex; flex-wrap: wrap; align-items: center; column-gap: clamp(0.75rem, 3vw, 2.25rem); }
+.pages { order: 1; flex: 1 0 100%; justify-content: space-between; border-top: 1px solid var(--rule); }
+.top a:not(.button, .logo) { padding-block: 0.75rem; text-decoration: none; }
+.top a:not(.button, .logo):is(:hover, [aria-current]) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+.logo { flex: none; display: flex; align-items: center; min-height: 2.75rem; }
+.logo img { width: clamp(5rem, 25vw, 6.5rem); }
+.todo { display: inline-block; padding: 0.125rem 0.5rem; border: 1.5px dashed var(--outline); border-radius: 0.375rem; font-size: 0.9375rem; color: var(--soft); } /* a gap to fill before launch */
+.skip { position: absolute; left: 1rem; top: 0.75rem; z-index: 2; padding: 0.75rem 1.25rem; border-radius: 0.5rem; background: #fff; color: var(--purple); font-weight: 600; transform: translateY(-200%); --focus: var(--yellow); } /* it shows over the purple header */
+.skip:focus { transform: none; }
+
+/* The sample exchange sits next to the introduction on wide screens. */
+.hero { display: grid; align-items: center; gap: clamp(1.75rem, 6vw, 5rem); padding-block: clamp(1rem, 4vw, 3.5rem) clamp(2.5rem, 5.5vw, 5rem); }
+.pitch h1 { font-size: clamp(min(2.75rem, 17vw), 1.6rem + 5.4vw, 5.75rem); line-height: 1; }
+.pitch .lead { max-width: 31rem; }
+.proof { max-width: 36rem; }
+.proof .coach { max-width: 30rem; font-size: clamp(1.25rem, 1rem + 0.6vw, 1.5rem); line-height: 1.35; }
+.coach .speaker { margin-bottom: 0.25rem; }
+.answer { margin: 1.25rem 0 0 auto; width: min(100%, 31rem); padding: 1.25rem clamp(1.25rem, 2vw, 1.75rem) 1.5rem; border-radius: var(--bubble); background: #fff; color: var(--ink); }
+.answer .speaker { color: var(--ink-soft); margin-bottom: 0.5rem; }
+.said li + li { margin-top: 1rem; }
+.words { font-size: clamp(1.0625rem, 0.875rem + 0.45vw, 1.25rem); font-weight: 500; line-height: 1.5; letter-spacing: -0.01em; }
+.shows { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.375rem; color: var(--purple); font: 500 0.9375rem/1.4 var(--sans); }
+.t-success-check { flex: none; }
+.t-success-check svg { display: block; overflow: visible; }
+.shows svg { width: 1.125rem; height: 1.125rem; fill: currentColor; }
+.shows path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.proof figcaption { margin-top: 0.75rem; text-align: right; text-wrap: balance; }
+
+mark {
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  padding: 0.06em 0.16em; border-radius: 0.15em; color: var(--ink);
+  background: linear-gradient(var(--yellow), var(--yellow)) 0 50% / 100% 100% no-repeat;
+}
+
+/* Real screens, and the lesson's notes */
+.screen picture { display: block; }
+.frame { position: relative; }
+.frame, .illustrated .screen { max-width: 24rem; } /* the width of a phone, which is where these screens come from */
+.screen img, .frame img { width: 100%; border: 1px solid var(--line); border-radius: 0.75rem; }
+.screen figcaption { margin-top: 0.875rem; }
+.pin, .notes h2::before {
+  display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+  background: var(--ink); color: #fff; font: 600 0.8125rem/1 var(--sans); font-variant-numeric: tabular-nums;
+}
+.pin { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); translate: -50% -50%; box-shadow: 0 0 0 3px #fff; }
+.wide-only { display: none; }
+#lesson .screen { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+.notes { display: grid; gap: 1.5rem; margin-top: 1.75rem; counter-reset: note; }
+.notes li { counter-increment: note; }
+.notes .frame { margin-block: 1rem 1.75rem; }
+.notes h2 { display: flex; align-items: center; gap: 0.625rem; font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+.notes h2::before { content: counter(note); }
+.notes p, .reasons p, .after p, .who p { margin-top: 0.5rem; }
+.notes p { max-width: var(--line-length); }
+.ask { margin-top: 1rem; }
+
+/* Further questions about the sample lesson */
+.questions { padding-block: clamp(2rem, 4vw, 3.5rem); }
+details { border-bottom: 1px solid var(--rule); }
+details > div { min-height: 0; }
+details > div > :last-child { padding-bottom: 2rem; }
+details .lead + p, details .lead + p + p { margin-top: 1rem; max-width: var(--line-length); }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:hover { color: var(--purple); }
+summary .t-icon-swap { display: inline-grid; flex: none; }
+summary .t-icon { grid-area: 1 / 1; width: 0.55em; height: 0.55em; margin-inline: 0.25em; border: solid var(--purple); border-width: 0 2px 2px 0; translate: 0 -0.125em; rotate: 45deg; }
+summary [data-icon="b"] { translate: 0 0.125em; rotate: 225deg; }
+/* The native disclosure also picks the chevron without scripts or motion. */
+details[open] summary [data-icon="a"], details:not([open]) summary [data-icon="b"] { opacity: 0; }
+.cases { display: grid; gap: 2.5rem; margin-top: 2rem; }
+.case { display: flex; flex-direction: column; gap: 1.125rem; }
+.case .coach { font-size: 1.1875rem; }
+.bubble { margin-left: clamp(0rem, 5vw, 3.5rem); padding: 1.125rem min(1.5rem, 7.5vw) 1.375rem; border-radius: var(--bubble); background: var(--purple); color: #fff; font-size: 1.1875rem; line-height: 1.55; }
+.bubble .speaker { color: var(--lilac); margin-bottom: 0.25rem; }
+.verdict { display: flex; align-items: center; gap: 0.75rem; margin-top: auto; padding-top: 0.25rem; font-size: 1.1875rem; }
+.verdict svg { flex: none; width: 1.625rem; height: 1.625rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+details .fine { margin-top: 2rem; max-width: 34rem; }
+.illustrated { display: grid; gap: 2rem; }
+.illustrated p { max-width: var(--line-length); }
+.illustrated p + p { margin-top: 1rem; }
+
+/* Reasons and open source: a plain list with rules between */
+.reasons { margin-top: clamp(2rem, 3.5vw, 3rem); border-bottom: 1px solid var(--rule); }
+.reasons li { padding-block: 1.625rem; border-top: 1px solid var(--rule); }
+:is(.reasons, .after, .policy) h2 { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem); }
+:is(.reasons, .after) p { max-width: var(--line-length); }
+.reasons p + p { margin-top: 0.75rem; }
+.reasons p:has(a) + p { margin-top: 1.5rem; } /* a link closes its own paragraph */
+:is(.reasons, .after) p a { display: block; width: fit-content; margin-block: 0.25rem -0.5625rem; padding-block: 0.5625rem; }
+.after { padding-block: 1.625rem; }
+.opening .quote { margin-top: 1.75rem; }
+.status { margin-top: 1rem; max-width: 34rem; } /* smaller text, so a shorter line */
+
+/* A full policy: the same columns, with lists, and a table that stacks on a phone */
+.policy .lead { margin-block: 1.25rem clamp(2rem, 3.5vw, 3rem); }
+.policy section { padding-block: 1.625rem; border-top: 1px solid var(--rule); }
+.policy section:last-of-type { border-bottom: 1px solid var(--rule); }
+.policy section > div { margin-top: 0.5rem; max-width: var(--line-length); }
+.policy :is(p, ul, table) + *, .policy li + li { margin-top: 0.75rem; }
+.policy ul { padding-left: 1.25rem; list-style: disc; }
+.policy :is(b:not(.brand), strong, th) { font-weight: 600; }
+.policy table { width: 100%; border-collapse: collapse; }
+.policy :is(th, td) { padding: 0; text-align: left; vertical-align: top; }
+@media (max-width: 47.99rem) {
+  .policy :is(table, tbody, tbody tr, tbody th, td) { display: block; }
+  .policy thead { position: absolute; clip-path: inset(50%); }
+  .policy tbody tr + tr { margin-top: 1rem; }
+  /* The column headings are off the screen here, so name each cell. Screen readers already do. */
+  .policy td:not(:empty)::before { color: var(--soft); content: "What it does: "; content: "What it does: " / ""; }
+  .policy td:last-child:not(:empty)::before { content: "What it receives: "; content: "What it receives: " / ""; }
+}
+
+/* Who it's for */
+.who { display: grid; gap: 2rem; }
+.who > div { display: flex; flex-direction: column; align-items: start; }
+.who p { max-width: 34rem; margin-bottom: 0.75rem; }
+.who .next { margin-top: auto; }
+.why, .leaders { display: grid; gap: 1rem; }
+.why { padding-block: clamp(2.25rem, 4.5vw, 4rem) clamp(2.75rem, 5.5vw, 5rem); border-top: 1px solid var(--rule); }
+.why .quote blockquote { font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem); line-height: 1.25; letter-spacing: -0.02em; }
+.why .quote + p { margin-block: 1.5rem 0.75rem; max-width: var(--line-length); }
+.leaders { padding-block: clamp(2rem, 4vw, 3.5rem); }
+.leaders p { max-width: var(--line-length); }
+
+/* The form: your message goes in the learner's bubble */
+.contact { display: grid; gap: 2rem; }
+.contact .lead + p { margin-top: 1rem; color: var(--soft); }
+.about { max-width: var(--line-length); color: var(--soft); }
+.contact-form { display: grid; gap: 1.5rem; }
+.contact > *, .contact-form > * { min-width: 0; } /* the growing message box can't widen the page */
+.field { scroll-margin-block: 1rem; }
+.contact-form :is(input, textarea) { scroll-margin-block: 4.5rem; } /* room for the label above and the error below */
+.contact-form label, legend { padding: 0; font-weight: 500; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.optional { font-weight: 400; color: var(--soft); }
+.contact-form label.coach { font-weight: 400; font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem); }
+input:not([type=radio], [type=checkbox]), textarea {
+  display: block; width: 100%; margin-top: 0.5rem; padding: 0.75rem 1rem;
+  border: 2px solid transparent; border-radius: 0.75rem; background: #fff; color: var(--ink); caret-color: var(--purple);
+  font: 400 1.0625rem/1.5 var(--sans);
+}
+textarea { padding: 1.125rem 1.375rem; border-radius: var(--bubble); font-size: 1.1875rem; resize: vertical; }
+#message { field-sizing: content; min-height: calc(4lh + 2.25rem + 4px); max-height: 12lh; } /* starts at its four rows and grows */
+input:not([type=radio], [type=checkbox]):focus-visible, textarea:focus-visible { border-radius: 0.75rem; }
+textarea:focus-visible { border-radius: var(--bubble); }
+input[type=radio], input[type=checkbox] { appearance: none; flex: none; width: 1.375rem; height: 1.375rem; margin: 0; border: 2px solid currentColor; border-radius: 50%; color: inherit; }
+input[type=checkbox] { border-radius: 0.3rem; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.625rem; }
+.choices label, .check { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; font-weight: 400; cursor: pointer; }
+.choices label { gap: 0.5rem; padding: 0.375rem 0.9375rem 0.375rem 0.75rem; border: 1.5px solid var(--rule); border-radius: 0.75rem; }
+.choices label:has(:checked) { --focus: var(--purple); background: #fff; border-color: #fff; color: var(--purple); }
+.error { display: none; }
+[aria-invalid=true] ~ .error, fieldset[aria-invalid=true] .error { display: flex; align-items: center; margin-top: 0.5rem; font-weight: 500; color: var(--error); }
+.contact-form [aria-invalid=true]:is(input, textarea) { border-color: var(--error); box-shadow: 0 0 0 2px var(--error); }
+fieldset[aria-invalid=true] .choices label { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+.hint { margin-top: 0.5rem; }
+.hint:empty { display: none; }
+.result:empty { position: absolute; } /* takes no room, and stays there for screen readers to hear */
+.result { font-size: 1.1875rem; line-height: 1.5; scroll-margin-block: 1rem; }
+.unsent { display: grid; gap: 1rem; }
+.unsent textarea { margin-top: -0.5rem; }
+[hidden] { display: none !important; }
+
+/* Footer */
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 3rem; padding-block: 2rem; }
+.foot nav { display: flex; flex-wrap: wrap; column-gap: 1.75rem; }
+.foot nav a, .actions a:not(.button) { display: flex; align-items: center; min-height: 2.75rem; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+@media (max-width: 25rem) {
+  .button.small { font-size: 0.9375rem; padding-inline: 0.875rem; }
+  .pitch .button { padding-inline: 0.875rem; font-size: 1rem; }
+}
+
+@media (max-width: 29.99rem) {
+  .contact-form .button { width: 100%; }
+}
+
+@media (min-width: 40rem) {
+  .contact-form { grid-template-columns: 1fr 1fr; }
+  .contact-form > * { grid-column: 1 / -1; }
+  .contact-form > .half { grid-column: auto; }
+}
+
+@media (min-width: 48rem) {
+  .top { gap: 1.5rem; padding-block: 1.125rem; }
+  .pages { order: 0; flex: none; border: 0; }
+  .logo img { width: clamp(6.5rem, 10vw, 7.4375rem); }
+  .hero { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+  summary { justify-content: start; gap: 0.5rem; }
+  .illustrated { grid-template-columns: minmax(0, 1fr) 24rem; gap: 2.5rem; }
+  .cases { grid-template-columns: 1fr 1fr; gap: 3rem clamp(2.5rem, 6vw, 5rem); }
+  .reasons li, .after, .policy section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 2rem; }
+  :is(.reasons, .after) p { grid-column: 2; }
+  :is(.reasons, .after) h2 + p { margin-top: 0; }
+  .reasons ~ .actions, .policy section ~ .actions { margin-left: calc((100% - 2rem) * 5 / 12 + 2rem); } /* under the second column */
+  .policy section > div { margin-top: 0; }
+  .policy :is(th, td) { padding: 0.625rem 1rem 0.625rem 0; }
+  .policy tr + tr, .policy tbody { border-top: 1px solid var(--rule); }
+  .who > div, .why, .leaders { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); column-gap: 3rem; }
+  .who p, .who .next { grid-column: 2; }
+  .who p { margin-top: 0; }
+  .why { align-items: baseline; }
+  .leaders { align-items: center; }
+}
+
+@media (min-width: 48rem) and (width < 62rem) {
+  /* The lesson is still in three pictures, each beside its notes. */
+  #lesson { display: flow-root; }
+  #lesson .screen, .notes .frame { float: left; width: 24rem; margin: 0 2.5rem 2.5rem 0; }
+  #lesson .screen, .notes { margin-top: 2rem; }
+  .notes { display: block; }
+  .notes p { max-width: none; }
+  .notes li + li { margin-top: 1.5rem; }
+  .notes li:has(.frame) { clear: left; }
+}
+
+@media (min-width: 62rem) {
+  /* The whole lesson in one picture. Any narrower, and its text is too small to read. */
+  .frame, .illustrated .screen { max-width: none; }
+  .illustrated { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem; }
+  .wide-only { display: revert; }
+  .pin { display: grid; }
+  .phone-only { display: none; }
+  .notes { grid-template-columns: repeat(4, 1fr); gap: 2.25rem; margin-top: 2.5rem; }
+  .notes h2 { display: block; }
+  .notes h2::before { margin-bottom: 0.875rem; }
+  .pin, .notes h2::before { width: 1.875rem; height: 1.875rem; font-size: 0.9375rem; }
+  .contact { grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 5rem; }
+  .contact-form { grid-area: 1 / 2 / 3 / 3; }
+  .who { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 3.5rem); }
+  .who > div { display: flex; }
+  .who p { margin-top: 0.5rem; }
+  .open { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); column-gap: 4rem; }
+  .opening { position: sticky; top: 2.5rem; align-self: start; }
+  .open .actions { grid-column: 2; margin-left: 0; }
+  .open .reasons { margin-top: 0; }
+  .open .reasons li { display: block; }
+  .open .reasons li:first-child { padding-top: 0; border-top: 0; }
+  .open .reasons h2 + p { margin-top: 0.5rem; }
+}
+
+@media (min-width: 62rem) and (hover: hover) {
+  /* Pointing at a note picks out its number on the screen. */
+  .notes li:hover h2::before,
+  #lesson:has(.notes li:nth-child(1):hover) :nth-child(1 of .pin.wide-only),
+  #lesson:has(.notes li:nth-child(2):hover) :nth-child(2 of .pin.wide-only),
+  #lesson:has(.notes li:nth-child(3):hover) :nth-child(3 of .pin.wide-only),
+  #lesson:has(.notes li:nth-child(4):hover) :nth-child(4 of .pin.wide-only) { background: var(--purple); scale: var(--pop, 1); }
+}
+
+@media (forced-colors: active) {
+  /* Keep the white wordmark on its own background, even on a light canvas. */
+  .logo img { forced-color-adjust: none; background: var(--purple); box-shadow: 0 0 0 0.25rem var(--purple); }
+  /* The highlighter's gradient disappears in forced colors. */
+  mark { background: Mark; color: MarkText; }
+  .shows path { stroke: Canvas; }
+  input[type=radio], input[type=checkbox] { appearance: auto; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  /* The one moment to watch: a highlighter goes over the words that counted, and
+     each gets its tick. motion.js holds each line until it's on the screen, and sets
+     --wait so they take turns. Without it, --i does. */
+  .waiting { --highlighter: paused; }
+  .said li, .case {
+    --highlight-start: calc(250ms + var(--wait, calc(var(--i, 0) * var(--highlight-turn))));
+    --check-start: calc(var(--highlight-start) + 400ms);
+  }
+  mark { animation: highlight 0.85s var(--ease) var(--highlight-start) backwards var(--highlighter, running); }
+  @keyframes highlight { from { background-size: 0% 100%; } }
+
+  /* transitions.dev success check. Each stroke length is getTotalLength() rounded up. */
+  .shows { --check-length: 15; }
+  .verdict { --check-length: 23; }
+  .t-success-check {
+    display: inline-block;
+    transform-origin: center;
+    opacity: 0;
+    will-change: transform, opacity, filter;
+  }
+  .t-success-check svg path {
+    stroke-dasharray: var(--check-length);
+    stroke-dashoffset: var(--check-length);
+  }
+  .t-success-check[data-state="in"] {
+    animation:
+      t-check-fade   var(--check-opacity-dur) var(--check-ease-opacity) forwards,
+      t-check-rotate var(--check-rotate-dur)  var(--check-ease-rotate)  forwards,
+      t-check-blur   var(--check-blur-dur)    var(--check-ease-out)     forwards,
+      t-check-bob    var(--check-bob-dur)     var(--check-ease-bob)     forwards;
+    animation-delay: var(--check-start);
+    animation-play-state: var(--highlighter, running);
+  }
+  .t-success-check[data-state="in"] svg path {
+    animation: t-check-draw var(--check-path-dur) var(--check-ease-path) calc(var(--check-start) + var(--check-path-delay)) forwards;
+    animation-play-state: var(--highlighter, running);
+  }
+  @keyframes t-check-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes t-check-rotate {
+    from { transform: rotate(var(--check-rotate-from)); }
+    to   { transform: rotate(0deg); }
+  }
+  @keyframes t-check-blur {
+    from { filter: blur(var(--check-blur-from)); }
+    to   { filter: blur(0); }
+  }
+  @keyframes t-check-bob {
+    from { translate: 0 var(--check-y-amount); }
+    to   { translate: 0 0; }
+  }
+  @keyframes t-check-draw { to { stroke-dashoffset: 0; } }
+
+  /* Buttons give on press. Only a fine pointer gets hover motion. */
+  .t-press {
+    transition:
+      scale var(--press-release) var(--press-ease),
+      background-color var(--press-hover-out) ease,
+      border-color var(--press-hover-out) ease,
+      color var(--press-hover-out) ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .t-press:hover {
+      transition-duration: var(--press-release), var(--press-hover-in), var(--press-hover-in), var(--press-hover-in);
+    }
+  }
+  .t-press:active {
+    scale: var(--press-scale);
+    transition-duration: var(--press-dur), var(--press-hover-in), var(--press-hover-in), var(--press-hover-in);
+  }
+  .t-press:disabled { scale: none; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .t-learn-chevron {
+      display: inline-flex;
+      transform: translateX(0);
+      transition: transform var(--learn-out) var(--learn-ease);
+    }
+    .t-learn-arm {
+      transform-box: view-box;
+      transform-origin: 10px 8px;
+      vector-effect: non-scaling-stroke;
+      transition: transform var(--learn-out) var(--learn-ease);
+    }
+    .t-learn:hover .t-learn-chevron { transform: translateX(var(--learn-shift)); transition-duration: var(--learn-in); }
+    .t-learn:hover .t-learn-arm { transition-duration: var(--learn-in); }
+    .t-learn:hover .t-learn-arm-top { transform: rotate(var(--learn-spread)); }
+    .t-learn:hover .t-learn-arm-bot { transform: rotate(calc(var(--learn-spread) * -1)); }
+    .arrow-stem { transform: scaleX(0); transition: transform var(--learn-out) var(--learn-ease); }
+    .t-learn:hover .arrow-stem { transform: scaleX(1); transition-duration: var(--learn-in); }
+  }
+
+  #lesson { --pop: 1.2; }
+  .pin, .notes h2::before { transition: background-color 0.18s, scale 0.18s var(--ease); }
+
+  /* A single grid row lets the answer push the next question down as it opens. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow-y: clip;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+    transition: grid-template-rows var(--dropdown-open-dur) var(--dropdown-ease);
+  }
+  /* Only keep the closing answer on screen while its links are inert. */
+  details:has(> .is-closing)::details-content {
+    transition:
+      grid-template-rows var(--dropdown-close-dur) var(--dropdown-ease),
+      content-visibility var(--dropdown-close-dur) allow-discrete;
+  }
+
+  /* transitions.dev */
+  .t-dropdown {
+    transform-origin: top left;
+    transform: scale(var(--dropdown-pre-scale));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform var(--dropdown-open-dur) var(--dropdown-ease),
+      opacity   var(--dropdown-open-dur) var(--dropdown-ease);
+    will-change: transform, opacity;
+  }
+
+  .t-dropdown.is-open {
+    transform: scale(1);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .t-dropdown.is-closing {
+    transform: scale(var(--dropdown-closing-scale));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform var(--dropdown-close-dur) var(--dropdown-ease),
+      opacity   var(--dropdown-close-dur) var(--dropdown-ease);
+  }
+  /* The browser may skip styling descendants while a disclosure is closed. */
+  @starting-style {
+    .t-dropdown.is-open { transform: scale(var(--dropdown-pre-scale)); opacity: 0; }
+  }
+  .t-dropdown:not(.is-open, .is-closing) { transition: none; }
+
+  .t-icon-swap {
+    position: relative;
+    display: inline-grid;
+  }
+  .t-icon-swap .t-icon {
+    grid-area: 1 / 1;
+    transition:
+      opacity   var(--icon-swap-dur) var(--icon-swap-ease),
+      filter    var(--icon-swap-dur) var(--icon-swap-ease),
+      transform var(--icon-swap-dur) var(--icon-swap-ease);
+    /* No will-change: it would freeze each icon's raster at its 0.25 start
+       scale, so a large icon scales up blurry and pixelated. */
+  }
+  /* The open attribute also hides one icon, above. A state set by the script
+     would nudge the chevrons when it loads. */
+  details[open] .t-icon[data-icon="a"],
+  details:not([open]) .t-icon[data-icon="b"] {
+    filter: blur(var(--icon-swap-blur));
+    transform: scale(var(--icon-swap-start-scale));
+  }
+
+  /* One page fades into the next. You can click before it finishes. */
+  @view-transition { navigation: auto; }
+  ::view-transition { pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-success-check { animation: none !important; opacity: 1; }
+  .t-success-check svg path { animation: none !important; stroke-dashoffset: 0 !important; }
+  .t-press:active { scale: none; }
+  .t-press, .t-learn-chevron, .t-learn-arm, .arrow-stem { transition: none !important; }
+  .t-dropdown { transition: none !important; }
+  .t-icon-swap .t-icon { transition: none !important; }
+}

@@ -20,6 +20,13 @@ name: Trigger Deploy
 on:
   push:
     branches: [main, playground]
+    # The public website has its own deploy (site/README.md), so a push that only
+    # changes it or its tests doesn't deploy the app.
+    paths-ignore:
+      - 'site/**'
+      - 'client/tests/site.test.js'
+      - 'e2e/website.js'
+      - 'e2e/tests/site.spec.js'
   workflow_dispatch:
     inputs:
       target:

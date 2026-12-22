@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open source, AI and learner data | plato</title>
+  <meta name="description" content="Explore the plato source code, how the AI works, what data is recorded and who can read a learner’s conversations.">
+  <meta name="theme-color" content="#470d99">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Open source, AI and learner data | plato">
+  <meta property="og:description" content="Explore the plato source code, how the AI works, what data is recorded and who can read a learner’s conversations.">
+  <meta property="og:image" content="assets/og.png">
+  <meta property="og:image:alt" content="The plato logo above the words Learn by talking it through.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+  <link rel="apple-touch-icon" href="assets/icon-128.png">
+  <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="motion.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="purple">
+    <nav class="wrap top" aria-label="Main">
+      <a class="logo" href="index.html" aria-label="plato home"><img src="assets/logo-white.svg" alt="plato" width="119" height="48"></a>
+      <div class="pages">
+        <a href="how-it-works.html">How it works</a>
+        <a href="research.html">Research</a>
+        <a href="open-source.html" aria-current="page">Open source</a>
+      </div>
+      <div class="account">
+        <a href="https://plato.courses/login">Sign in</a>
+        <a class="button t-press small" href="contact.html">Talk to us</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="wrap band open" id="open" aria-labelledby="title">
+      <div class="opening">
+        <h1 id="title">Open source, and open about the AI</h1>
+        <figure class="quote">
+          <blockquote cite="https://philosophers.group/the-open-source-frontier-gap-is-an-ai-safety-gap/">
+            <p>“<b class="brand">plato</b> is a learning tool, and learners trust it with a lot: their questions, their mistakes, screenshots of their work. To keep that trust, I need to know two things. What happens to their data? And why does the model say what it says to them?”</p>
+          </blockquote>
+          <figcaption>Blake Bertuccelli-Booth, who maintains <b class="brand">plato</b>, in <a href="https://philosophers.group/the-open-source-frontier-gap-is-an-ai-safety-gap/">a post on open AI models</a></figcaption>
+        </figure>
+      </div>
+      <ul class="reasons">
+        <li>
+          <h2>You can run it yourself</h2>
+          <p><b class="brand">plato</b> is free software under the AGPL-3.0 license. Read the code, change it, or host your own. <a href="https://github.com/1111philo/plato"><b class="brand">plato</b> on GitHub</a></p>
+        </li>
+        <li>
+          <h2>You can see what the AI did</h2>
+          <p>Turn on Data Trace in a lesson, and <b class="brand">plato</b> records what the coach read, what was checked and what was decided. A plain-language guide explains every AI agent. <a href="https://github.com/1111philo/plato/blob/main/docs/HOW_IT_WORKS.md">How <b class="brand">plato</b> works</a></p>
+        </li>
+        <li id="data">
+          <h2>What happens to learners’ data</h2>
+          <p>Conversations, progress and profiles are stored with each learner’s account. A classroom’s administrators and testers can open them, including every conversation with the coach. Educators see progress, but not conversations.</p>
+          <p><b class="brand">plato</b> uses no outside analytics or advertising. It keeps its own records of sign-ins, lesson activity and opened notifications. Amazon, which runs the AI model, says it doesn’t use prompts or replies to train models. <a href="https://aws.amazon.com/bedrock/faqs/">Amazon Bedrock’s answers</a></p>
+        </li>
+        <li>
+          <h2>The AI model isn’t open source</h2>
+          <p><b class="brand">plato</b> runs on Claude Haiku 5.5 through Amazon Bedrock, where no truly open model meets its bar yet. The tests that set the bar are public, and so are the results. <a href="https://github.com/1111philo/plato/blob/main/docs/AGENT_EVALS.md">How the agents are tested</a></p>
+          <p>With a closed model, Blake wrote, the team can’t see “what it was trained on, or what its weights push it to encourage.” So it keeps testing open ones: “The day one passes, we’ll use it.” <a href="https://philosophers.group/the-open-source-frontier-gap-is-an-ai-safety-gap/">The open source frontier gap is an AI safety gap</a></p>
+        </li>
+        <li>
+          <h2>Fair grading needs public tests</h2>
+          <p>“Nobody has written good tests for whether a blind reader can use a document, or whether a learner was graded fairly,” Blake wrote in December 2026. 11:11 Philosopher’s Group is writing them and giving them away, so any AI model can learn from them. <a href="https://philosophers.group/testing-what-lasts-ai-safety/">Testing what lasts</a></p>
+        </li>
+      </ul>
+      <p class="actions">
+        <a class="button t-press" href="contact.html">Talk to us</a>
+        <a class="button t-press quiet" href="how-it-works.html">See a lesson</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="deep">
+    <div class="wrap foot">
+      <p><b class="brand">plato</b> is built by <a href="https://philosophers.group/">11:11 Philosopher’s Group</a>.</p>
+      <nav aria-label="Footer">
+        <a href="contact.html">Talk to us</a>
+        <a href="privacy.html">Privacy policy</a>
+        <a href="https://ai-leaders.org/">AI Leaders</a>
+        <a href="https://github.com/1111philo/plato">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Sent with every file. Connecting the form to an inbox changes the first line: see README.md.
+/*
+  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action mailto:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Search engines should list the site's own domain, not its workers.dev address.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex

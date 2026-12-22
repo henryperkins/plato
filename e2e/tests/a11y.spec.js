@@ -3,11 +3,24 @@
 import { test, expect } from '@playwright/test';
 import { login, expectAccessible } from '../helpers.js';
 import { ADMIN, LEARNER, LESSONS } from '../fixtures.js';
+import { test as siteTest, sitePages } from '../website.js';
 
 async function settle(page) {
   await page.waitForLoadState('networkidle');
   await expect(page.getByText('Loading...', { exact: true })).toHaveCount(0, { timeout: 15_000 });
 }
+
+for (const file of sitePages) {
+  siteTest(`public website: ${file}`, async ({ page, siteUrl }) => {
+    await page.goto(siteUrl + file);
+    await expectAccessible(page, { label: file });
+  });
+}
+
+siteTest('public website: a missing page', async ({ page, rootUrl }) => {
+  await page.goto(rootUrl + 'nope');
+  await expectAccessible(page, { label: '404.html' });
+});
 
 test.describe('public pages', () => {
   for (const path of ['/login', '/forgot-password', '/waitlist', '/signup', '/privacy']) {

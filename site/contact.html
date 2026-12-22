@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talk to us about plato</title>
+  <meta name="description" content="Ask a question about plato, tell us what you’d like people to learn, or request a meeting.">
+  <meta name="theme-color" content="#470d99">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Talk to us about plato">
+  <meta property="og:description" content="Ask a question about plato, tell us what you’d like people to learn, or request a meeting.">
+  <meta property="og:image" content="assets/og.png">
+  <meta property="og:image:alt" content="The plato logo above the words Learn by talking it through.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+  <link rel="apple-touch-icon" href="assets/icon-128.png">
+  <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="contact.css">
+  <script src="motion.js" defer></script>
+  <script src="site.js" defer></script>
+</head>
+<body class="purple">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="purple">
+    <nav class="wrap top" aria-label="Main">
+      <a class="logo" href="index.html" aria-label="plato home"><img src="assets/logo-white.svg" alt="plato" width="119" height="48"></a>
+      <div class="pages">
+        <a href="how-it-works.html">How it works</a>
+        <a href="research.html">Research</a>
+        <a href="open-source.html">Open source</a>
+      </div>
+      <div class="account">
+        <a href="https://plato.courses/login">Sign in</a>
+        <a class="button t-press small" href="contact.html" aria-current="page">Talk to us</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="wrap band contact" id="contact" aria-labelledby="title">
+      <div>
+        <h1 id="title">Talk to us about <b class="brand">plato</b></h1>
+        <p class="lead">Ask a question, tell us what you’d like people to be able to do, or ask for a meeting.</p>
+        <p>You can also write to <a id="contact-email" href="mailto:1111@philosophers.group">1111@philosophers.group</a>.</p>
+      </div>
+
+      <!-- Until an inbox is connected, offer the message to email or copy. See README.md. -->
+      <form class="contact-form" action="mailto:1111@philosophers.group" method="post" enctype="text/plain">
+        <div class="field t-input-wrap">
+          <label class="coach" for="message">What would you like to use <b class="brand">plato</b> for?</label>
+          <textarea class="t-input" id="message" name="message" rows="4" required aria-describedby="message-error" data-error="Write a message first."></textarea>
+          <p class="error t-error-msg" id="message-error"></p>
+        </div>
+        <div class="field">
+          <label class="check">
+            <span class="t-check">
+              <input type="checkbox" name="meeting" value="yes" aria-controls="when">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            I’d like a meeting
+          </label>
+          <div id="when">
+            <div class="field">
+              <label for="times">Days and times that suit you <span class="optional">(optional)</span></label>
+              <input id="times" name="times" aria-describedby="zone">
+              <p class="hint" id="zone"></p>
+            </div>
+          </div>
+        </div>
+        <fieldset class="field t-input-wrap" aria-describedby="role-error">
+          <legend>I’m</legend>
+          <div class="choices t-input">
+            <label class="t-radio t-press">
+              <span class="t-radio-circle"><input type="radio" name="role" value="an educator" required data-error="Choose the one that fits best."><span class="t-radio-dot"></span></span>
+              an educator
+            </label>
+            <label class="t-radio t-press">
+              <span class="t-radio-circle"><input type="radio" name="role" value="an employer" required><span class="t-radio-dot"></span></span>
+              an employer
+            </label>
+            <label class="t-radio t-press">
+              <span class="t-radio-circle"><input type="radio" name="role" value="a learner" required><span class="t-radio-dot"></span></span>
+              a learner
+            </label>
+            <label class="t-radio t-press">
+              <span class="t-radio-circle"><input type="radio" name="role" value="someone else" required><span class="t-radio-dot"></span></span>
+              someone else
+            </label>
+          </div>
+          <p class="error t-error-msg" id="role-error"></p>
+        </fieldset>
+        <div class="field half t-input-wrap">
+          <label for="name">Name</label>
+          <input class="t-input" id="name" name="name" autocomplete="name" required aria-describedby="name-error" data-error="Enter your name.">
+          <p class="error t-error-msg" id="name-error"></p>
+        </div>
+        <div class="field half t-input-wrap">
+          <label for="email">Email</label>
+          <input class="t-input" id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" data-error="Enter an email address, like name@example.com.">
+          <p class="error t-error-msg" id="email-error"></p>
+        </div>
+        <div class="field">
+          <label for="organization">Organization <span class="optional">(optional)</span></label>
+          <input id="organization" name="organization" autocomplete="organization">
+        </div>
+        <p class="actions">
+          <button class="button t-press t-loading-btn" type="submit" data-state="idle">
+            <span class="t-loading-btn-label">Send message</span>
+            <span class="t-loading-btn-icon t-loading-btn-spin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-9 9"/></svg></span>
+            <span class="t-loading-btn-icon t-loading-btn-done" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>
+          </button>
+          <a href="privacy.html">Privacy policy</a>
+        </p>
+        <p class="result" role="status"></p>
+        <div class="unsent t-panel-slide" data-open="false" hidden>
+          <p class="actions">
+            <a class="button t-press" data-mail>Open in your email app</a>
+            <button class="button t-press quiet t-copy" type="button" data-copy data-state="idle">
+              <span class="t-copy-btn" aria-hidden="true">
+                <svg class="t-copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
+                <svg class="t-copy-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+              </span>
+              Copy message
+            </button>
+          </p>
+          <label for="copy">Your message</label>
+          <textarea id="copy" rows="8" readonly></textarea>
+        </div>
+      </form>
+
+      <p class="about">11:11 Philosopher’s Group, the nonprofit behind <b class="brand">plato</b>, began in New Orleans in 2021 as a Sunday meetup at 11:11 AM, “where we argued about how to do good better.” <span class="unbroken">Co-founder</span> Blake Bertuccelli-Booth writes about its work on <a href="https://philosophers.group/">the group’s blog</a>.</p>
+    </section>
+  </main>
+
+  <footer class="deep">
+    <div class="wrap foot">
+      <p><b class="brand">plato</b> is built by <a href="https://philosophers.group/">11:11 Philosopher’s Group</a>.</p>
+      <nav aria-label="Footer">
+        <a href="privacy.html">Privacy policy</a>
+        <a href="https://ai-leaders.org/">AI Leaders</a>
+        <a href="https://github.com/1111philo/plato">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -251,7 +251,7 @@ To file the most useful bug reports up front: include the URL / page, what you d
 
 ### After merge
 
-When a PR is merged to `main`, a new `Beta-RC-N` git tag and GitHub release are created automatically. Version is tag-based — `version.json` is not tracked in git.
+When a PR is merged to `main`, a new `Beta-RC-N` git tag and GitHub release are created automatically, unless it only changes the public website (`site/`) or its tests. Version is tag-based — `version.json` is not tracked in git.
 
 ## License
 
