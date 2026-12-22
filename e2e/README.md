@@ -20,9 +20,11 @@ A/AA violations** on any page or dialog, at desktop (1280×800) and mobile
 - `tests/flows.spec.js`: keyboard-only flows. A learner completes a lesson
   (Cmd/Ctrl+Enter to send, Alt+Arrow through messages); the admin skip link;
   long dialogs fit the viewport.
-- `tests/site.spec.js`: the public website (`site/`), which it serves itself:
-  axe at both sizes, 320 px reflow, keyboard focus, the name always bold, and
-  the form with and without an inbox.
+- `website.js` serves the separate public website (`site/`) under `/about/`.
+  `tests/a11y.spec.js` runs axe on every HTML page at both sizes.
+  `tests/site.spec.js` checks expanded lesson details, 320 px reflow, keyboard
+  focus, navigation without JavaScript, local assets, the name always bold,
+  and the form with and without a simulated inbox.
 
 - `tests/sso.spec.js`: single sign-on (docs/SSO.md), by keyboard, against a
   stand-in identity provider. Playwright starts `fake-idp-server.js` next to

@@ -9,7 +9,7 @@ const copy = form.querySelector('#copy');
 const when = form.querySelector('#when');
 const send = form.querySelector('[type=submit]');
 const { message, role, name, email, meeting } = form.elements;
-const EMAIL = '1111@philosophers.group';
+const contactEmail = document.querySelector('#contact-email');
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 form.noValidate = true;
@@ -17,13 +17,9 @@ when.hidden = !meeting.checked;
 form.querySelector('#zone').textContent = `Your time zone, ${zone}, is sent with your message.`;
 meeting.addEventListener('change', () => { when.hidden = !meeting.checked; });
 
-// "Talk to us about teaching" already says who is asking.
-for (const link of document.querySelectorAll('[data-role]')) {
-  link.addEventListener('click', () => {
-    form.querySelector(`[name=role][value="${link.dataset.role}"]`).checked = true;
-    check(role[0]);
-  });
-}
+// The audience links carry only the role. Visitors can still change it.
+const audience = new URLSearchParams(location.search).get('role');
+if (audience === 'educator' || audience === 'employer') role.value = `an ${audience}`;
 
 /** Shows or clears one field's error. Returns whether the field is fine. */
 function check(field) {
@@ -52,9 +48,9 @@ function asText(data) {
 
 function showUnsent(why, data) {
   const text = asText(data);
-  result.textContent = `${why} You can email it to ${EMAIL}, or copy it.`;
+  result.textContent = `${why} You can email it to ${contactEmail.textContent}, or copy it.`;
   copy.value = text;
-  unsent.querySelector('[data-mail]').href = `mailto:${EMAIL}?subject=${encodeURIComponent('About plato')}&body=${encodeURIComponent(text)}`;
+  unsent.querySelector('[data-mail]').href = `${contactEmail.href}?subject=${encodeURIComponent('About plato')}&body=${encodeURIComponent(text)}`;
   unsent.hidden = false;
   copy.style.height = 'auto';
   copy.style.height = `${copy.scrollHeight + 4}px`;

@@ -6,7 +6,6 @@
   <title>plato: learn by talking it through</title>
   <meta name="description" content="plato teaches one skill at a time, in a conversation with an AI coach. Open source, for educators, employers and learners.">
   <meta name="theme-color" content="#470d99">
-  <!-- Link previews need full addresses here once the site has a domain. See "Before launch" in README.md. -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="plato: learn by talking it through">
   <meta property="og:description" content="One skill at a time, in a conversation with an AI coach. Open source, for educators, employers and learners.">
@@ -17,28 +16,22 @@
   <link rel="apple-touch-icon" href="assets/icon-128.png">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <script src="site.js" defer></script>
 </head>
 <body>
-  <!-- One tick and one cross, drawn once and reused below. -->
-  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-    <symbol id="tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M6.8 12.6l3.4 3.4 7-7.4" fill="none" stroke="var(--cut)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="var(--cut)" stroke-width="2.4" stroke-linecap="round"/></symbol>
-  </svg>
-
   <a class="skip" href="#main">Skip to content</a>
-
   <header class="purple">
-    <div class="wrap top">
-      <a class="logo" href="#top"><img src="assets/logo-white.svg" alt="plato" width="119" height="48"></a>
-      <nav aria-label="Main">
-        <a class="wide-only" href="#lesson">How it works</a>
-        <a class="wide-only" href="#who">Who it’s for</a>
-        <a class="wide-only" href="#open">Open source</a>
+    <nav class="wrap top" aria-label="Main">
+      <a class="logo" href="index.html" aria-label="plato home" aria-current="page"><img src="assets/logo-white.svg" alt="plato" width="119" height="48"></a>
+      <div class="pages">
+        <a href="how-it-works.html">How it works</a>
+        <a href="research.html">Research</a>
+        <a href="open-source.html">Open source</a>
+      </div>
+      <div class="account">
         <a href="https://plato.courses/login">Sign in</a>
-        <a class="button small" href="#contact">Talk to us</a>
-      </nav>
-    </div>
+        <a class="button small" href="contact.html">Talk to us</a>
+      </div>
+    </nav>
   </header>
 
   <main id="main" tabindex="-1">
@@ -46,277 +39,61 @@
       <div class="wrap hero">
         <div class="pitch">
           <h1 id="title">Learn by talking it through.</h1>
-          <div>
-            <p class="lead"><b class="brand">plato</b> teaches one skill at a time, in a conversation with an AI coach. A lesson is designed to take about 20 minutes, and it’s complete when your own words show you can do it.</p>
-            <p class="lead">It’s open source, and it’s for <a href="#who">educators, employers and learners</a>.</p>
-            <p class="actions">
-              <a class="button" href="#contact">Talk to us about <b class="brand">plato</b></a>
-              <a class="button quiet" href="https://plato.courses/waitlist">Join the wait list</a>
-            </p>
-          </div>
+          <p class="lead"><b class="brand">plato</b> teaches one skill at a time in a conversation with an AI coach. Each lesson is designed to take about 20 minutes.</p>
+          <p class="actions">
+            <a class="button" href="how-it-works.html">See a lesson <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="button quiet" href="https://plato.courses/waitlist">Join the wait list</a>
+          </p>
         </div>
 
         <figure class="proof">
-          <figcaption>From a sample lesson, “Ask for what you need.” The learner is writing to Rosa, their supervisor.</figcaption>
-          <div class="before">
-            <div>
-              <p class="speaker">Learner, first try</p>
-              <p class="tried">Hi Rosa, hope your week is going well! I’ve been thinking about something and wanted to reach out.</p>
-            </div>
-            <p class="coach"><span class="speaker">Coach</span> The tone is friendly, but <b>Rosa still doesn’t know what you need</b>. What would you like her to say yes to?</p>
+          <p class="coach"><span class="speaker">Coach</span> Rosa still doesn’t know what you need. What would you like her to say yes to?</p>
+          <div class="answer">
+            <p class="speaker" id="learner">Learner</p>
+            <ol class="said" aria-labelledby="learner">
+              <li style="--i:0">
+                <p class="words"><mark>Hi Rosa, could I come with you on Thursday’s site visit?</mark></p>
+                <p class="shows"><svg aria-hidden="true"><use href="#tick"/></svg><span><span class="sr-only">Objective met: </span>A clear request in the first line</span></p>
+              </li>
+              <li style="--i:1">
+                <p class="words"><mark>I lead my first one next week and want to see how you run the safety talk.</mark></p>
+                <p class="shows"><svg aria-hidden="true"><use href="#tick"/></svg><span><span class="sr-only">Objective met: </span>A reason that matters to Rosa</span></p>
+              </li>
+              <li style="--i:2">
+                <p class="words"><mark>Could I meet you at the gate at 8?</mark></p>
+                <p class="shows"><svg aria-hidden="true"><use href="#tick"/></svg><span><span class="sr-only">Objective met: </span>A question that’s easy to answer</span></p>
+              </li>
+            </ol>
           </div>
-          <p class="speaker" id="learner">Learner, second try</p>
-          <ol class="said" aria-labelledby="learner">
-            <li style="--i:0">
-              <p class="words"><mark>Hi Rosa, could I come with you on Thursday’s site visit?</mark></p>
-              <p class="shows"><svg aria-hidden="true"><use href="#tick"/></svg><span><span class="sr-only">Objective met: </span>Can say what they need in the first line</span></p>
-            </li>
-            <li style="--i:1">
-              <p class="words"><mark>I lead my first one next week and want to see how you run the safety talk.</mark></p>
-              <p class="shows"><svg aria-hidden="true"><use href="#tick"/></svg><span><span class="sr-only">Objective met: </span>Can give one reason that matters to the reader</span></p>
-            </li>
-            <li style="--i:2">
-              <p class="words"><mark>Could I meet you at the gate at 8?</mark></p>
-              <p class="shows"><svg aria-hidden="true"><use href="#tick"/></svg><span><span class="sr-only">Objective met: </span>Can end with a question that’s easy to answer</span></p>
-            </li>
-          </ol>
-          <p class="fine">Yellow marks the words that met an objective.</p>
+          <figcaption>Sample lesson: “Ask for what you need”</figcaption>
         </figure>
       </div>
     </section>
 
-    <section class="wrap band" id="lesson" aria-labelledby="lesson-title">
-      <h2 id="lesson-title">One lesson, start to finish</h2>
-      <figure class="screen">
-        <div class="frame wide-only">
-          <img src="assets/lesson-1200.webp" srcset="assets/lesson-1200.webp 1200w, assets/lesson-2304.webp 2304w" sizes="(min-width: 80rem) 72rem, 92vw" width="2304" height="1365" loading="lazy" alt="A finished lesson called Ask for what you need. On the left, the learner’s conversation with the coach, which ends: You’ve reached the exemplar. On the right, three objectives, all ticked, above a description of what finished work looks like.">
-          <span class="pin" style="--x:86.2;--y:28.7" aria-hidden="true">1</span>
-          <span class="pin" style="--x:4.4;--y:67.4" aria-hidden="true">2</span>
-          <span class="pin" style="--x:12.4;--y:78.8" aria-hidden="true">3</span>
-          <span class="pin" style="--x:4.4;--y:87.2" aria-hidden="true">4</span>
-        </div>
-        <div class="phones">
-          <img src="assets/lesson-phone.webp" width="960" height="1657" loading="lazy" alt="The start of the lesson on a phone. The coach says what the learner will have by the end, and asks who they need something from. The learner answers, and the coach asks for the first line of the message.">
-          <img src="assets/overview-phone.webp" width="960" height="1213" loading="lazy" alt="The lesson’s overview on a phone. Three objectives, all ticked, above a description of what finished work looks like.">
-        </div>
-        <ol class="notes">
-          <li>
-            <h3>You see what finished looks like</h3>
-            <p>Every lesson has two to four objectives and a description of the finished work, which <b class="brand">plato</b> calls the exemplar. You can read them before you start.</p>
-          </li>
-          <li>
-            <h3>The coach asks one question at a time</h3>
-            <p>It says what’s working and what’s missing. Its instructions are to guide your thinking and leave the answer to you.</p>
-          </li>
-          <li>
-            <h3>You answer in your own words</h3>
-            <p>Type a reply, or send a screenshot of your work or a link to it.</p>
-          </li>
-          <li>
-            <h3>It ends when you’ve shown it all</h3>
-            <p>Objectives are ticked as you show them, and the lesson is complete when they all are. There’s no timer, and you can stop and come back.</p>
-          </li>
-        </ol>
-        <figcaption>Real <b class="brand">plato</b> screens. The lesson is a sample, and both sides of the conversation were written for this page.</figcaption>
-      </figure>
-    </section>
-
-    <section class="yellow" id="quote" aria-labelledby="quote-title">
-      <div class="wrap band">
-        <h2 id="quote-title">If <b class="brand">plato</b> can’t quote you, the lesson isn’t over.</h2>
-        <p class="lead">When the coach says you’ve met an objective, a second AI agent checks. It has to quote the words you wrote that show it. Then <b class="brand">plato</b>’s own code looks for that quote in your messages, and throws it out if you didn’t write it or if the coach wrote it first.</p>
-        <div class="cases">
-          <div class="case">
-            <p class="coach"><span class="speaker">Coach</span> For example: “Hi Sam, could I borrow the van on Friday to move the shelving?”</p>
-            <p class="bubble"><span class="speaker">Learner</span> Hi Sam, could I borrow the van on Friday to move the shelving?</p>
-            <p class="verdict"><svg aria-hidden="true"><use href="#cross"/></svg><span><b>Doesn’t count.</b> The coach wrote it first.</span></p>
-          </div>
-          <div class="case">
-            <p class="coach"><span class="speaker">Coach</span> Rosa still doesn’t know what you need. What would you like her to say yes to?</p>
-            <p class="bubble"><span class="speaker">Learner</span> <mark>Hi Rosa, could I come with you on Thursday’s site visit?</mark></p>
-            <p class="verdict"><svg aria-hidden="true"><use href="#tick"/></svg><span><b>Counts.</b> The words are the learner’s own.</span></p>
-          </div>
-        </div>
-        <p class="fine">If the check itself can’t run twice in a row, the coach’s grading stands, so a fault on <b class="brand">plato</b>’s side doesn’t leave you stuck.</p>
-      </div>
-    </section>
-
-    <section class="wrap band profile" id="profile" aria-labelledby="profile-title">
-      <div>
-        <h2 id="profile-title">It gets to know you</h2>
-        <p class="lead"><b class="brand">plato</b> keeps a short profile of you: your goals, what you do well, what you find hard, and how you like to learn. The coach reads it before every reply.</p>
-      </div>
-      <figure class="screen">
-        <img src="assets/profile.webp" width="1434" height="1236" loading="lazy" alt="A learner’s profile. It says Jordan is about to lead site visits for the first time, tends to open with small talk, and does best with short replies. Below it is a note Jordan added: I’m on my phone between jobs, so short replies are best. The note has a Remove button.">
-        <figcaption>A learner’s profile in <b class="brand">plato</b>, with sample content.</figcaption>
-      </figure>
-      <ul class="points">
-        <li>
-          <h3>It changes how the coach teaches</h3>
-          <p>If you’re new to something, the coach starts with the basics. If you aren’t, it moves faster. What you have to show stays the same.</p>
-        </li>
-        <li>
-          <h3>You can read it and correct it</h3>
-          <p>It’s in your settings, in plain words. Add a note, and your profile follows it, even as lessons update the rest.</p>
-        </li>
-        <li>
-          <h3>Lessons build on each other</h3>
-          <p>The coach also knows what you showed in the other lessons of the same unit.</p>
-        </li>
-      </ul>
-    </section>
-
-    <section class="tint" id="who" aria-labelledby="who-title">
-      <div class="wrap band">
-        <h2 id="who-title">Who it’s for</h2>
-        <div class="who">
-          <div class="educators">
-            <div>
-              <h3>Educators</h3>
-              <p>Build a lesson by describing it. Say what learners should be able to do and what finished work looks like. The lesson builder asks questions until that’s clear enough to coach and to check, and you can preview the lesson before you create it.</p>
-              <p>Then arrange lessons into courses, invite your learners, and follow their progress. Institutions can connect Microsoft sign-in.</p>
-              <p><a class="button" href="#contact" data-role="an educator">Talk to us about teaching</a></p>
-            </div>
-            <figure class="screen">
-              <picture>
-                <source media="(max-width: 47.99rem)" srcset="assets/editor-phone.webp" width="1057" height="1219">
-                <img src="assets/editor.webp" width="1830" height="1294" loading="lazy" alt="The lesson builder. An educator describes a lesson about writing a short message, the builder asks what a finished one looks like, and a preview shows the exemplar and three objectives.">
-              </picture>
-              <figcaption>The lesson builder in <b class="brand">plato</b>, with a sample conversation.</figcaption>
-            </figure>
-          </div>
-          <div>
-            <h3>Employers</h3>
-            <p>Pick one task your people need to do well, such as a handover note or a safety talk, and turn it into a lesson. They practice on their own work until it shows what you asked for.</p>
-            <p><a class="button" href="#contact" data-role="an employer">Talk to us about your team</a></p>
-          </div>
-          <div>
-            <h3>Learners</h3>
-            <p>Practice with a coach that answers what you wrote. Take a lesson at your own pace, on a phone or a computer. The coach writes in the language your browser uses.</p>
-            <p>The wait list is for the classroom where AI Leaders is taught.</p>
-            <p><a class="button" href="https://plato.courses/waitlist">Join the wait list</a></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="purple" id="ai-leaders" aria-labelledby="leaders-title">
-      <div class="wrap band leaders">
-        <h2 id="leaders-title">AI Leaders is taught on <b class="brand">plato</b></h2>
+    <section class="wrap band" id="who" aria-label="Who it’s for">
+      <div class="who">
         <div>
-          <p class="lead">AI Leaders is a free micro-credential in AI literacy and leadership, run by the University of Illinois Chicago Open Source Fund. By November 2026, <a href="https://philosophers.group/leading-with-purpose-lets-turn-social-action-into-living-wage-careers/">1,813 learners had joined</a> in two cohorts.</p>
-          <p><a class="button" href="https://ai-leaders.org/">Visit AI Leaders</a></p>
+          <h2>Educators</h2>
+          <p>Describe what your learners should be able to do. Build a lesson around it, invite your class and follow their progress.</p>
+          <a class="next" href="contact.html?role=educator">Talk to us about teaching <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
-      </div>
-    </section>
-
-    <section class="wrap band" id="research" aria-labelledby="research-title">
-      <h2 id="research-title">Why it’s built this way</h2>
-      <p class="lead">Each of these choices has research behind it. None of the studies tested <b class="brand">plato</b> itself.</p>
-      <ul class="reasons">
-        <li>
-          <h3>Finished work comes first</h3>
-          <p>D. Royce Sadler argued in 1989 that students improve when they know what good work looks like and can compare their own with it. <a href="https://doi.org/10.1007/BF00117714">Formative assessment and the design of instructional systems</a></p>
-        </li>
-        <li>
-          <h3>You say it in your own words</h3>
-          <p>In a 1994 study, eighth graders who were prompted to explain a text to themselves learned more from it than a group who read it twice. <a href="https://doi.org/10.1207/s15516709cog1803_3">Eliciting self-explanations improves understanding</a></p>
-        </li>
-        <li>
-          <h3>Each reply answers yours</h3>
-          <p>A 2011 review of experiments found that intelligent tutoring systems, software that responds to a student’s work, were nearly as effective as human tutors. Those systems came before today’s AI models. <a href="https://doi.org/10.1080/00461520.2011.611369">The relative effectiveness of human tutoring, intelligent tutoring systems, and other tutoring systems</a></p>
-        </li>
-      </ul>
-      <p class="after">Keeping each lesson to one short piece of work is the team’s own choice. They explain it, and its main risk, in <a href="https://philosophers.group/platos-microlearning/">an essay on microlearning</a>.</p>
-    </section>
-
-    <section class="tint" id="open" aria-labelledby="open-title">
-      <div class="wrap band open">
-        <h2 id="open-title">Open source, and open about the AI</h2>
-        <ul class="reasons">
-          <li>
-            <h3>You can run it yourself</h3>
-            <p><b class="brand">plato</b> is free software under the AGPL-3.0 license. Read the code, change it, or host your own. <a href="https://github.com/1111philo/plato"><b class="brand">plato</b> on GitHub</a></p>
-          </li>
-          <li>
-            <h3>You can see what the AI did</h3>
-            <p>Turn on Data Trace in a lesson, and <b class="brand">plato</b> records what the coach read, what was checked and what was decided. A plain-language guide explains every AI agent. <a href="https://github.com/1111philo/plato/blob/main/docs/HOW_IT_WORKS.md">How <b class="brand">plato</b> works</a></p>
-          </li>
-          <li>
-            <h3>What happens to learners’ data</h3>
-            <p>Conversations, progress and profiles are stored with each learner’s account. A classroom’s administrators and testers can open them, including every conversation with the coach. Educators see progress, but not conversations.</p>
-            <p><b class="brand">plato</b> uses no outside analytics or advertising. It keeps its own records of sign-ins, lesson activity and opened notifications. Amazon, which runs the AI model, says it doesn’t use prompts or replies to train models. <a href="https://aws.amazon.com/bedrock/faqs/">Amazon Bedrock’s answers</a></p>
-          </li>
-          <li>
-            <h3>The AI model isn’t open source</h3>
-            <p><b class="brand">plato</b> runs on Claude Haiku 5.5 through Amazon Bedrock, where no truly open model meets its bar yet. The tests that set the bar are public, and so are the results. <a href="https://github.com/1111philo/plato/blob/main/docs/AGENT_EVALS.md">How the agents are tested</a></p>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="purple" id="contact" aria-labelledby="contact-title">
-      <div class="wrap band contact">
         <div>
-          <h2 id="contact-title">Talk to us about <b class="brand">plato</b></h2>
-          <p class="lead">Ask a question, tell us what you’d like people to be able to do, or ask for a meeting.</p>
-          <p>You can also write to <a href="mailto:1111@philosophers.group">1111@philosophers.group</a>.</p>
+          <h2>Employers</h2>
+          <p>Turn a task like writing a handover note or giving a safety talk into a lesson your team can practice on the job.</p>
+          <a class="next" href="contact.html?role=employer">Talk to us about your team <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
+        <div>
+          <h2>Learners</h2>
+          <p>Practice at your own pace on a phone or computer. The wait list is for the classroom where AI Leaders is taught.</p>
+          <a class="next" href="https://plato.courses/waitlist">Join the wait list <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
 
-        <!--
-          Where inquiries go is one setting: the form's action. While it is a
-          mailto address, the page says plainly that nothing was sent and offers
-          the message to email or copy. See "Connect the form" in README.md.
-        -->
-        <form class="contact-form" action="mailto:1111@philosophers.group" method="post" enctype="text/plain">
-          <div class="field">
-            <label class="coach" for="message">What would you like to use <b class="brand">plato</b> for?</label>
-            <textarea id="message" name="message" rows="4" required aria-describedby="message-error" data-error="Write a message first."></textarea>
-            <p class="error" id="message-error"></p>
-          </div>
-          <div class="field">
-            <label class="check"><input type="checkbox" name="meeting" value="yes"> I’d like a meeting</label>
-          </div>
-          <div class="field" id="when">
-            <label for="times">Days and times that suit you <span class="optional">(optional)</span></label>
-            <input id="times" name="times" aria-describedby="zone">
-            <p class="hint" id="zone"></p>
-          </div>
-          <fieldset class="field" aria-describedby="role-error">
-            <legend>I’m</legend>
-            <div class="choices">
-              <label><input type="radio" name="role" value="an educator" required data-error="Choose the one that fits best."> an educator</label>
-              <label><input type="radio" name="role" value="an employer" required> an employer</label>
-              <label><input type="radio" name="role" value="a learner" required> a learner</label>
-              <label><input type="radio" name="role" value="someone else" required> someone else</label>
-            </div>
-            <p class="error" id="role-error"></p>
-          </fieldset>
-          <div class="field half">
-            <label for="name">Name</label>
-            <input id="name" name="name" autocomplete="name" required aria-describedby="name-error" data-error="Enter your name.">
-            <p class="error" id="name-error"></p>
-          </div>
-          <div class="field half">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" data-error="Enter an email address, like name@example.com.">
-            <p class="error" id="email-error"></p>
-          </div>
-          <div class="field">
-            <label for="organization">Organization <span class="optional">(optional)</span></label>
-            <input id="organization" name="organization" autocomplete="organization">
-          </div>
-          <p class="actions"><button class="button" type="submit">Send message</button> <span class="todo">Privacy policy: link to come</span></p>
-          <p class="result" role="status"></p>
-          <div class="unsent" hidden>
-            <label for="copy">Your message</label>
-            <textarea id="copy" rows="8" readonly></textarea>
-            <p class="actions">
-              <a class="button" data-mail href="mailto:1111@philosophers.group">Open in your email app</a>
-              <button class="button quiet" type="button" data-copy>Copy message</button>
-            </p>
-          </div>
-        </form>
+    <section class="tint" id="ai-leaders" aria-labelledby="leaders-title">
+      <div class="wrap leaders">
+        <h2 id="leaders-title"><a href="https://ai-leaders.org/">AI Leaders</a> on <b class="brand">plato</b></h2>
+        <p>The University of Illinois Chicago Open Source Fund runs this free micro-credential in AI literacy and leadership. By November 2026, <a href="https://philosophers.group/leading-with-purpose-lets-turn-social-action-into-living-wage-careers/">1,813 learners had joined</a> in two cohorts.</p>
       </div>
     </section>
   </main>
@@ -325,12 +102,16 @@
     <div class="wrap foot">
       <p><b class="brand">plato</b> is built by <a href="https://philosophers.group/">11:11 Philosopher’s Group</a>.</p>
       <nav aria-label="Footer">
-        <a href="https://plato.courses/login">Sign in</a>
+        <a href="contact.html">Talk to us</a>
         <a href="https://ai-leaders.org/">AI Leaders</a>
         <a href="https://github.com/1111philo/plato">GitHub</a>
-        <span class="todo">Privacy policy: link to come</span>
       </nav>
     </div>
   </footer>
+
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M6.8 12.6l3.4 3.4 7-7.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
 </body>
 </html>

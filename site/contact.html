@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talk to us about plato</title>
+  <meta name="description" content="Ask a question about plato, tell us what you’d like people to learn, or request a meeting.">
+  <meta name="theme-color" content="#470d99">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Talk to us about plato">
+  <meta property="og:description" content="Ask a question about plato, tell us what you’d like people to learn, or request a meeting.">
+  <meta property="og:image" content="assets/og.png">
+  <meta property="og:image:alt" content="The plato logo above the words Learn by talking it through.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+  <link rel="apple-touch-icon" href="assets/icon-128.png">
+  <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body class="purple">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="purple">
+    <nav class="wrap top" aria-label="Main">
+      <a class="logo" href="index.html" aria-label="plato home"><img src="assets/logo-white.svg" alt="plato" width="119" height="48"></a>
+      <div class="pages">
+        <a href="how-it-works.html">How it works</a>
+        <a href="research.html">Research</a>
+        <a href="open-source.html">Open source</a>
+      </div>
+      <div class="account">
+        <a href="https://plato.courses/login">Sign in</a>
+        <a class="button small" href="contact.html" aria-current="page">Talk to us</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="wrap band contact" id="contact" aria-labelledby="title">
+      <div>
+        <h1 id="title">Talk to us about <b class="brand">plato</b></h1>
+        <p class="lead">Ask a question, tell us what you’d like people to be able to do, or ask for a meeting.</p>
+        <p>You can also write to <a id="contact-email" href="mailto:1111@philosophers.group">1111@philosophers.group</a>.</p>
+      </div>
+
+      <!-- Until an inbox is connected, offer the message to email or copy. See README.md. -->
+      <form class="contact-form" action="mailto:1111@philosophers.group" method="post" enctype="text/plain">
+        <div class="field">
+          <label class="coach" for="message">What would you like to use <b class="brand">plato</b> for?</label>
+          <textarea id="message" name="message" rows="4" required aria-describedby="message-error" data-error="Write a message first."></textarea>
+          <p class="error" id="message-error"></p>
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" name="meeting" value="yes"> I’d like a meeting</label>
+        </div>
+        <div class="field" id="when">
+          <label for="times">Days and times that suit you <span class="optional">(optional)</span></label>
+          <input id="times" name="times" aria-describedby="zone">
+          <p class="hint" id="zone"></p>
+        </div>
+        <fieldset class="field" aria-describedby="role-error">
+          <legend>I’m</legend>
+          <div class="choices">
+            <label><input type="radio" name="role" value="an educator" required data-error="Choose the one that fits best."> an educator</label>
+            <label><input type="radio" name="role" value="an employer" required> an employer</label>
+            <label><input type="radio" name="role" value="a learner" required> a learner</label>
+            <label><input type="radio" name="role" value="someone else" required> someone else</label>
+          </div>
+          <p class="error" id="role-error"></p>
+        </fieldset>
+        <div class="field half">
+          <label for="name">Name</label>
+          <input id="name" name="name" autocomplete="name" required aria-describedby="name-error" data-error="Enter your name.">
+          <p class="error" id="name-error"></p>
+        </div>
+        <div class="field half">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" data-error="Enter an email address, like name@example.com.">
+          <p class="error" id="email-error"></p>
+        </div>
+        <div class="field">
+          <label for="organization">Organization <span class="optional">(optional)</span></label>
+          <input id="organization" name="organization" autocomplete="organization">
+        </div>
+        <p class="actions"><button class="button" type="submit">Send message</button> <span class="todo">Privacy policy: link to come</span></p>
+        <p class="result" role="status"></p>
+        <div class="unsent" hidden>
+          <label for="copy">Your message</label>
+          <textarea id="copy" rows="8" readonly></textarea>
+          <p class="actions">
+            <a class="button" data-mail>Open in your email app</a>
+            <button class="button quiet" type="button" data-copy>Copy message</button>
+          </p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="deep">
+    <div class="wrap foot">
+      <p><b class="brand">plato</b> is built by <a href="https://philosophers.group/">11:11 Philosopher’s Group</a>.</p>
+      <nav aria-label="Footer">
+        <span class="todo">Privacy policy: link to come</span>
+        <a href="https://ai-leaders.org/">AI Leaders</a>
+        <a href="https://github.com/1111philo/plato">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
