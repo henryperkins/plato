@@ -1,4 +1,5 @@
 import { Brand, BrandText } from '../Brand.jsx';
+import { MEASUREMENT } from '../../lib/transparency.js';
 /**
  * The Trace's "Technology and services" tab (#595): the AI model and every
  * outside service plato uses, what each is sent, and which ones this
@@ -22,7 +23,7 @@ export default function TraceTechnology({ services }) {
   return (
     <div className="space-y-4 text-sm">
       <p className="text-muted-foreground">
-        The technology behind <Brand />, and what is shared with each service. <Brand /> has no analytics or tracking.
+        The technology behind <Brand />, and what is shared with each service. <BrandText>{MEASUREMENT}</BrandText>
       </p>
       <section aria-labelledby="trace-tech-used" className="space-y-2">
         <h3 id="trace-tech-used" className="font-semibold">Used by this classroom</h3>

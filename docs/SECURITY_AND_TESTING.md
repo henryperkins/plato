@@ -209,10 +209,15 @@ any images, and the text of an attached page. See
   the app doesn't offer them in Settings yet; the Privacy page tells learners to
   contact their administrator. Resetting a lesson deletes its conversation,
   screenshots, progress and trace. Admins can delete accounts, which removes the
-  user's records.
+  user's records. The invitation they signed up with (their email and any details
+  they gave with it), the audit log's entries about them, and backups are kept.
 - **Outside services:** every service **plato** sends data to, what it sends, and
   when, is listed in `client/src/lib/transparency.js` and shown on the in-app
-  Privacy page. **plato** has no analytics or tracking.
+  Privacy page. **plato** uses no outside analytics or advertising. It keeps its own
+  records of sign-ins (audit log), last activity (`lastActiveAt`), lesson progress,
+  and opened notifications (`notify:state`).
+- **Who can see a learner's data:** `ACCESS` in the same file, shown on the Privacy
+  page. A test checks it against `server/src/lib/permissions.js`.
 - **Logs** carry error codes with user and lesson IDs, not conversation text
   ([OBSERVABILITY.md](OBSERVABILITY.md)).
 - **Email** content is escaped, headers are sanitized, unsubscribe links are

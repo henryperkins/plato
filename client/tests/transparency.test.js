@@ -31,7 +31,8 @@ function walk(dir, out = []) {
 }
 const files = (...dirs) => dirs.flatMap((d) => walk(join(REPO, d))).map((f) => ({ path: relative(REPO, f), text: readFileSync(f, 'utf8') }));
 
-const { AGENTS, STEPS, RULES, THRESHOLDS, EVENTS, SERVICES, CONTEXT_FIELDS, PROMPT_PARTS, SOURCES } = await import('../src/lib/transparency.js');
+const { ACCESS, AGENTS, STEPS, RULES, THRESHOLDS, EVENTS, SERVICES, CONTEXT_FIELDS, PROMPT_PARTS, SOURCES } = await import('../src/lib/transparency.js');
+const { ROLES, can } = await import('../../server/src/lib/permissions.js');
 const { buildContext } = await import('../src/lib/lessonEngine.js');
 const { systemPromptParts } = await import('../js/promptAssembly.js');
 const { LLM } = await import('../js/api.js');
@@ -249,6 +250,33 @@ describe('outside services', () => {
 
   it('each service says what it is sent', () => {
     for (const [id, s] of Object.entries(SERVICES)) for (const k of ['name', 'role', 'when', 'sent']) assert.ok(s[k], `${id}.${k}`);
+  });
+});
+
+describe('who can see a learner’s data', () => {
+  // The privacy page lists ACCESS. A role that gains or loses sight of learners
+  // in the server's permission table must be described here too.
+  it('describes every role that can see learners, and no other', () => {
+    assert.ok(ACCESS, 'transparency.js says who can see a learner’s data');
+    assert.deepEqual(Object.keys(ACCESS).sort(), ROLES.filter((r) => can(r, 'users.read')).sort());
+  });
+
+  it('is right about who can change accounts and who can open conversations', () => {
+    assert.ok(ACCESS, 'transparency.js says who can see a learner’s data');
+    for (const [role, a] of Object.entries(ACCESS)) {
+      assert.equal(a.changes, can(role, 'users.write'), `${role}.changes`);
+      assert.equal(a.conversations, can(role, 'impersonation.use'), `${role}.conversations`);
+    }
+  });
+});
+
+describe('what plato measures', () => {
+  it('nothing claims plato has no tracking', () => {
+    // The server records sign-ins (user_login), last activity (lastActiveAt)
+    // and opened notifications (notify:state), so that claim would be false.
+    // "No outside analytics" is true: see 'the browser only talks to plato’s own server'.
+    const shown = [...CLIENT_CODE, ...files('scripts'), ...['docs/HOW_IT_WORKS.md', 'docs/SECURITY_AND_TESTING.md'].map((path) => ({ path, text: read(path) }))];
+    assert.deepEqual(shown.filter((f) => /\bno (?:analytics or )?tracking\b/i.test(f.text)).map((f) => f.path), []);
   });
 });
 

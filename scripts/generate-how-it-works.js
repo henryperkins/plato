@@ -45,7 +45,7 @@ export const AGENTS = Object.freeze(${JSON.stringify(agents, null, 2)});
 // the agents as the prompt files do now.
 const MAIN = process.argv[1] === fileURLToPath(import.meta.url);
 if (MAIN && !process.argv.includes('--check')) writeFileSync(AGENTS_OUT, renderAgents());
-const { AGENTS, CONTEXT_FIELDS, PROMPT_PARTS, STAGES, STEPS, RULES, THRESHOLDS, EVENTS, SERVICES, SOURCES } = await import('../client/src/lib/transparency.js');
+const { AGENTS, CONTEXT_FIELDS, PROMPT_PARTS, STAGES, STEPS, RULES, THRESHOLDS, EVENTS, MEASUREMENT, SERVICES, SOURCES } = await import('../client/src/lib/transparency.js');
 
 const OUT = join(ROOT, 'docs', 'HOW_IT_WORKS.md');
 const who = (source) => SOURCES[source].label;
@@ -86,7 +86,7 @@ export function render() {
   for (const [id, s] of Object.entries(STEPS)) out.push(`| ${s.title} (\`${id}\`) | ${STAGES[s.stage].title} | ${who(s.source)} | ${s.means} |`);
   out.push('', '## What is reported to the server\u2019s logs', '', 'A code and the lesson\u2019s id. Never conversation text.', '');
   for (const [id, text] of Object.entries(EVENTS)) out.push(`- \`${id}\`: ${text}`);
-  out.push('', '## Outside services, and what each is sent', '', 'plato has no analytics or tracking.', '', '| Service | Role | Used | What it is sent |', '|---|---|---|---|');
+  out.push('', '## Outside services, and what each is sent', '', MEASUREMENT, '', '| Service | Role | Used | What it is sent |', '|---|---|---|---|');
   for (const s of Object.values(SERVICES)) out.push(`| ${s.name} | ${s.role} | ${s.when} | ${s.sent}${s.note ? ` ${s.note}` : ''} |`);
   out.push('');
   // The product's name is always **plato** in prose (scripts/brand-docs.js).
