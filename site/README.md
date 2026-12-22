@@ -2,6 +2,8 @@
 
 One page that explains **plato** to educators, employers and learners, and takes inquiries. It answers [#412](https://github.com/1111philo/plato/issues/412). It is separate from the app: nothing here is part of the app's build or deploy.
 
+It ties into the app with links only, to sign in or join the wait list on plato.courses (Henry, 2026-12-21). The app's wait-list form can be added later without redoing the page, because the app already accepts entries from other sites ([`docs/WAITLIST_API.md`](../docs/WAITLIST_API.md)).
+
 There is no build step. To see it, serve this folder and open the address it prints:
 
 ```bash
