@@ -87,6 +87,63 @@ describe('what the site says matches the code', () => {
   });
 });
 
+describe('what the site quotes from philosophers.group', () => {
+  const blog = 'https://philosophers.group/';
+  // The published words. Check the post before changing one here.
+  const quotes = {
+    'index.html': {
+      'plato-agentic-classroom/': [
+        'What would a classroom look like if it actually adapted – to the subject, to the student, and to the moment?',
+        'Most online courses work like textbooks,',
+        'You write the content, you publish it, and it sits there aging.',
+      ],
+    },
+    'how-it-works.html': {
+      'psa-__plato__-is-bold-and-lowercase-test-economy-tier-models-and-apps-using-them/': [
+        'An assessment that can be passed without learning anything is a very polite formality,',
+      ],
+    },
+    'research.html': {
+      'platos-microlearning/': [
+        'the amount of information our working memory can hold at once.',
+        'If not carefully designed, delivering isolated snippets can cause learners to lose sight of the big picture.',
+      ],
+    },
+    'open-source.html': {
+      'the-open-source-frontier-gap-is-an-ai-safety-gap/': [
+        'plato is a learning tool, and learners trust it with a lot: their questions, their mistakes, screenshots of their work. To keep that trust, I need to know two things. What happens to their data? And why does the model say what it says to them?',
+        'what it was trained on, or what its weights push it to encourage.',
+        'The day one passes, we’ll use it.',
+      ],
+      'testing-what-lasts-ai-safety/': [
+        'Nobody has written good tests for whether a blind reader can use a document, or whether a learner was graded fairly,',
+      ],
+    },
+    'contact.html': {
+      '': ['where we argued about how to do good better.'],
+    },
+  };
+
+  it('keeps the published words, and links to the post they came from', () => {
+    for (const [file, posts] of Object.entries(quotes)) {
+      for (const [post, words] of Object.entries(posts)) {
+        assert.ok(hrefs(pages[file]).includes(blog + post), `${file}: ${post}`);
+        for (const quote of words) assert.ok(plain(pages[file]).includes(`“${quote}”`), `${file}: ${quote}`);
+      }
+    }
+  });
+
+  it('names who said each displayed quote', () => {
+    for (const [file, html] of Object.entries(pages)) {
+      for (const [, figure] of html.matchAll(/<figure class="quote">(.*?)<\/figure>/gs)) {
+        const [, source] = figure.match(/<blockquote cite="([^"]+)">/);
+        assert.ok(hrefs(html).includes(source), `${file}: ${source}`);
+        assert.match(plain(figure.match(/<figcaption>(.*?)<\/figcaption>/s)[1]), /^Blake Bertuccelli-Booth, /, file);
+      }
+    }
+  });
+});
+
 describe('navigation between the public pages', () => {
   it('the homepage offers contact, and people apply to AI Leaders on its own site', () => {
     const pitch = home.match(/<div class="pitch">(.*?)<\/div>/s)[1];

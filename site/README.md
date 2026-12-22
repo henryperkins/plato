@@ -4,11 +4,11 @@ The public website explains **plato** to educators, employers and learners, and 
 
 | Page | Contents |
 | --- | --- |
-| [Home](index.html) | A sample exchange, uses for each audience and the link to AI Leaders |
+| [Home](index.html) | A sample exchange, uses for each audience, why **plato** exists and the link to AI Leaders |
 | [How it works](how-it-works.html) | A lesson in screenshots, answers about grading and personalization, and the [lesson builder](how-it-works.html#builder) |
-| [Research](research.html) | The three studies and the team's reasons for keeping lessons short |
-| [Open source](open-source.html) | The license, AI model, Data Trace and access to learner data |
-| [Talk to us](contact.html) | The inquiry and meeting-request form |
+| [Research](research.html) | The three studies, and the reason and risk behind keeping lessons short |
+| [Open source](open-source.html) | The license, AI model, Data Trace, access to learner data and public tests |
+| [Talk to us](contact.html) | The inquiry and meeting-request form, and how 11:11 Philosopher's Group began |
 
 It ties into the app with links only (Henry, 2026-12-21). "Sign in" opens plato.courses. "Apply to AI Leaders" opens [the form on ai-leaders.org](https://ai-leaders.org/#apply), because plato.courses/waitlist doesn't explain the program (Henry, 2026-12-22). Both forms add people to the same wait list. The app's wait-list form can be added later without redoing the page, because the app already accepts entries from other sites ([`docs/WAITLIST_API.md`](../docs/WAITLIST_API.md)).
 
@@ -28,6 +28,7 @@ The site is ready for review. These decisions still need a person before launch.
 - [ ] **Where inquiries go.** See "Connect the form". Confirm who replies and how soon, then say so on the contact page. `1111@philosophers.group` is a placeholder until someone confirms it.
 - [ ] **Educators and employers.** Confirm what the team offers each group, who hosts the classroom and what it costs.
 - [ ] **AI Leaders count.** Review the homepage sentence with Blake. Ask how many of the 1,813 learners in [his November post](https://philosophers.group/leading-with-purpose-lets-turn-social-action-into-living-wage-careers/) joined **plato**. The [cohort report](https://ai-leaders.org/report) distinguishes applicants, people who joined **plato** and Slack, and active learners.
+- [ ] **Quotes.** Every page quotes Blake Bertuccelli-Booth from [philosophers.group](https://philosophers.group), at Henry's request (2026-12-22). Ask Blake to approve the choices and how each one is introduced.
 - [ ] **Lesson time.** Recheck the estimate around December 28, 2026. Use the method below and update `client/tests/site.test.js` with the date and median when revising the estimate.
 - [ ] **Copy and claims.** The sources are listed below. The team hasn't approved the wording, the choice of studies, or the yellow, which is new to the brand.
 - [ ] **Privacy policy.** Replace both dashed placeholders (`class="todo"`) in `contact.html`, beside the send button and in the footer. Add the same footer link on the other pages. The policy has to cover what the form asks for, who reads it and how long it's kept.
@@ -52,7 +53,8 @@ It sends `message`, `role`, `name`, `email`, `organization`, and `meeting`, `tim
 - There are two scripts. `site.js` runs the form on `contact.html`. On the home and lesson pages, `highlighter.js` holds the highlighter until the words it marks are on the screen. The navigation, the expandable answers and the highlights all work without JavaScript.
 - The highlighter is the one moment of motion to watch. Anything else that moves is quick feedback. Keep all of it inside the `prefers-reduced-motion: no-preference` block at the end of `styles.css`, so none of it runs for people who ask for less motion.
 - The name is always `<b class="brand">plato</b>`: bold, lowercase, and the boldest word in its sentence. Titles and alt text stay plain.
-- Serif type is the coach speaking. The yellow highlights explain the sample on this site. The app doesn't highlight the learner's words.
+- For quotes and background that aren't about **plato** itself, start with the blog at [philosophers.group](https://philosophers.group) (Henry, 2026-12-22). Quote the published words exactly, name the author and link to the post. `client/tests/site.test.js` lists every quote.
+- Serif type is the coach speaking, so quotes from people are in Geist. The yellow highlights explain the sample on this site. The app doesn't highlight the learner's words.
 - The screenshots are the real app with a sample lesson. The conversations and the learner's profile were written for this site, and the captions say so. Keep that true if you replace them.
 - A wide screen shows the whole lesson in one screenshot, with the notes below. A phone gets it in three: the opening, the revision and the completed objectives, each above the notes it illustrates. The numbers on the screenshots (`.pin`) match the notes. If you replace a screenshot, set `--x` and `--y`, in percent, so its numbers sit beside the right moment.
 - Keep the opening phone screen and the full lesson in one `<picture>` so the browser downloads just the version it needs. Keep the screen reader description for the full lesson in sync with the two additional phone screens.
@@ -79,4 +81,11 @@ It sends `message`, `role`, `name`, `email`, `organization`, and `meeting`, `tim
 | The coach guides and leaves the answer to the learner | "Scaffold, don't solve" in `client/prompts/coach.md` |
 | The coach's grading stands when the check can't run twice in a row | `checkGrading` in `client/src/lib/lessonEngine.js` |
 | Sadler 1989, Chi and others 1994, VanLehn 2011 | The papers linked on the page, including [Sadler's abstract](https://link.springer.com/article/10.1007/BF00117714). They support the approach. None tested **plato** |
-| Short lessons are the team's own choice | [**plato**'s Microlearning](https://philosophers.group/platos-microlearning/) |
+| Short lessons are the team's own choice, cognitive load, and the risk of fragments | [**plato**'s Microlearning](https://philosophers.group/platos-microlearning/) |
+| The coach can connect lessons in the same unit | "Course progress" in `docs/ARCHITECTURE.md` |
+| The question behind **plato**, and why it came from building AI Leaders | [**plato** – Better Education for Everyone](https://philosophers.group/plato-agentic-classroom/), April 2026 |
+| Where AI Leaders' learners live | [Leading with Purpose](https://philosophers.group/leading-with-purpose-lets-turn-social-action-into-living-wage-careers/), November 2026 |
+| Why **plato** checks for copied wording | [PSA: **plato** Is Bold and Lowercase](https://philosophers.group/psa-__plato__-is-bold-and-lowercase-test-economy-tier-models-and-apps-using-them/), November 2026 |
+| The two questions about trust, what a closed model hides, and "The day one passes, we'll use it" | [The Open Source Frontier Gap Is an AI Safety Gap](https://philosophers.group/the-open-source-frontier-gap-is-an-ai-safety-gap/), December 2026 |
+| 11:11 Philosopher's Group is writing tests for fair grading and giving them away | [Testing What Lasts](https://philosophers.group/testing-what-lasts-ai-safety/), December 2026 |
+| 11:11 Philosopher's Group is a nonprofit that began in New Orleans in 2021 as a Sunday meetup at 11:11 AM | [The blog's homepage](https://philosophers.group/) and the [origin story](https://philosophers.notion.site/origin) it links to |

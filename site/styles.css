@@ -40,7 +40,7 @@
 html { color-scheme: light; -webkit-text-size-adjust: 100%; }
 body { display: flex; flex-direction: column; min-height: 100svh; margin: 0; background: #fff; color: var(--text); font: 400 1.0625rem/1.6 var(--sans); }
 main { flex: 1; }
-h1, h2, p, figure, ol, ul { margin: 0; padding: 0; }
+h1, h2, p, figure, blockquote, ol, ul { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
 img { display: block; max-width: 100%; height: auto; }
 section { scroll-margin-top: 1rem; }
@@ -82,6 +82,10 @@ h1 .brand, h2 .brand, .button .brand { font-weight: 800; }
 .coach { font-family: var(--serif); line-height: 1.5; }
 .speaker { display: block; font: 500 0.9375rem/1.4 var(--sans); color: var(--soft); }
 .fine, figcaption, .hint { font-size: 0.9375rem; line-height: 1.5; color: var(--soft); }
+/* The team's own words. In Geist, because only the coach speaks in serif. */
+.quote blockquote { font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.4375rem); font-weight: 500; line-height: 1.4; letter-spacing: -0.012em; }
+.quote blockquote p { text-indent: -0.42em; } /* the opening mark hangs outside the text */
+.quote figcaption { margin-top: 0.75rem; text-wrap: balance; }
 
 /* A button is something you say, so it has the learner's bubble shape. */
 .button {
@@ -155,14 +159,14 @@ mark {
 .notes .frame { margin-block: 1rem 1.75rem; }
 .notes h2 { display: flex; align-items: center; gap: 0.625rem; font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
 .notes h2::before { content: counter(note); }
-.notes p, .reasons p, .who p { margin-top: 0.5rem; }
+.notes p, .reasons p, .after p, .who p { margin-top: 0.5rem; }
 .notes p { max-width: var(--line-length); }
 
 /* Further questions about the sample lesson */
 .questions { padding-block: clamp(2rem, 4vw, 3.5rem); }
 details { border-bottom: 1px solid var(--rule); }
 details > :last-child { padding-bottom: 2rem; }
-details .lead + p { margin-top: 1rem; max-width: var(--line-length); }
+details .lead + p, details .lead + p + p { margin-top: 1rem; max-width: var(--line-length); }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary:hover { color: var(--purple); }
@@ -184,23 +188,30 @@ details .fine { margin-top: 2rem; max-width: 34rem; }
 /* Reasons and open source: a plain list with rules between */
 .reasons { margin-top: clamp(2rem, 3.5vw, 3rem); border-bottom: 1px solid var(--rule); }
 .reasons li { padding-block: 1.625rem; border-top: 1px solid var(--rule); }
-.reasons h2 { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem); }
-.reasons p, .after { max-width: var(--line-length); }
+:is(.reasons, .after) h2 { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem); }
+:is(.reasons, .after) p { max-width: var(--line-length); }
 .reasons p + p { margin-top: 0.75rem; }
-.reasons p a { display: block; width: fit-content; margin-block: 0.25rem -0.5625rem; padding-block: 0.5625rem; }
-.after { margin-top: 1.75rem; }
+.reasons p:has(a) + p { margin-top: 1.5rem; } /* a link closes its own paragraph */
+:is(.reasons, .after) p a { display: block; width: fit-content; margin-block: 0.25rem -0.5625rem; padding-block: 0.5625rem; }
+.after { padding-block: 1.625rem; }
+.opening .quote { margin-top: 1.75rem; }
 
 /* Who it's for */
 .who { display: grid; gap: 2rem; }
 .who > div { display: flex; flex-direction: column; align-items: start; }
 .who p { max-width: 34rem; margin-bottom: 0.75rem; }
 .who .next { margin-top: auto; }
-.leaders { display: grid; gap: 1rem; padding-block: clamp(2rem, 4vw, 3.5rem); }
+.why, .leaders { display: grid; gap: 1rem; }
+.why { padding-block: clamp(2.25rem, 4.5vw, 4rem) clamp(2.75rem, 5.5vw, 5rem); border-top: 1px solid var(--rule); }
+.why .quote blockquote { font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem); line-height: 1.25; letter-spacing: -0.02em; }
+.why .quote + p { margin-block: 1.5rem 0.75rem; max-width: var(--line-length); }
+.leaders { padding-block: clamp(2rem, 4vw, 3.5rem); }
 .leaders p { max-width: var(--line-length); }
 
 /* The form: your message goes in the learner's bubble */
 .contact { display: grid; gap: 2rem; }
 .contact .lead + p { margin-top: 1rem; color: var(--soft); }
+.about { max-width: var(--line-length); color: var(--soft); }
 .contact-form { display: grid; gap: 1.5rem; }
 .field { scroll-margin-block: 1rem; }
 .contact-form :is(input, textarea) { scroll-margin-block: 4.5rem; } /* room for the label above and the error below */
@@ -276,25 +287,27 @@ fieldset[aria-invalid=true] .choices label { border-color: var(--error); box-sha
   summary { justify-content: start; gap: 0.5rem; }
   .illustrated { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem; }
   .cases { grid-template-columns: 1fr 1fr; gap: 3rem clamp(2.5rem, 6vw, 5rem); }
-  .reasons li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 2rem; }
-  .reasons p { grid-column: 2; }
-  .reasons h2 + p { margin-top: 0; }
-  .reasons ~ :is(.after, .actions) { margin-left: calc((100% - 2rem) * 5 / 12 + 2rem); } /* under the second column */
-  .who > div, .leaders { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); column-gap: 3rem; }
+  .reasons li, .after { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 2rem; }
+  :is(.reasons, .after) p { grid-column: 2; }
+  :is(.reasons, .after) h2 + p { margin-top: 0; }
+  .reasons ~ .actions { margin-left: calc((100% - 2rem) * 5 / 12 + 2rem); } /* under the second column */
+  .who > div, .why, .leaders { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); column-gap: 3rem; }
   .who p, .who .next { grid-column: 2; }
   .who p { margin-top: 0; }
+  .why { align-items: baseline; }
   .leaders { align-items: center; }
 }
 
 @media (min-width: 62rem) {
   .notes { grid-template-columns: repeat(4, 1fr); gap: 2.25rem; }
   .pin, .notes h2::before { width: 1.875rem; height: 1.875rem; font-size: 0.9375rem; }
-  .contact { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 5rem; }
+  .contact { grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 5rem; }
+  .contact-form { grid-area: 1 / 2 / 3 / 3; }
   .who { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 3.5rem); }
   .who > div { display: flex; }
   .who p { margin-top: 0.5rem; }
   .open { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); column-gap: 4rem; }
-  .open h1 { position: sticky; top: 2.5rem; align-self: start; }
+  .opening { position: sticky; top: 2.5rem; align-self: start; }
   .open .actions { grid-column: 2; margin-left: 0; }
   .open .reasons { margin-top: 0; }
   .open .reasons li { display: block; }

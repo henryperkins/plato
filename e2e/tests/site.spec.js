@@ -231,7 +231,7 @@ test('the lines that close a list start where its text starts', async ({ page, s
     for (const width of [390, 768, 1024, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(siteUrl + file);
-      const [text, ...closing] = await page.locator('main :is(.reasons li:last-child p, .after, .actions)')
+      const [text, ...closing] = await page.locator('main :is(.reasons li:last-child p, .after p, .actions)')
         .evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
       expect(closing, `${file} at ${width}`).toEqual(closing.map(() => text));
     }
