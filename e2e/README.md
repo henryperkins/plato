@@ -22,11 +22,13 @@ A/AA violations** on any page or dialog, at desktop (1280×800) and mobile
   long dialogs fit the viewport.
 - `website.js` serves the separate public website (`site/`) under `/about/`.
   `tests/a11y.spec.js` runs axe on every HTML page at both sizes.
-  `tests/site.spec.js` checks the phone lesson sequence, expandable headings,
-  320 px reflow, forced colors, keyboard focus, navigation and the builder
-  without JavaScript, local assets, the name always bold, and the form with
-  and without a simulated inbox. Form checks include Back navigation and
-  edits after a failed send.
+  `tests/site.spec.js` checks the numbered sample lesson, expandable headings,
+  320 px reflow, line lengths, tap targets, forced colors, keyboard focus,
+  navigation, the builder and the highlights without JavaScript, local assets,
+  the name always bold, and the form with and without a simulated inbox. Form
+  checks include Back navigation, edits after a failed send, and seeing each
+  question's label and error above a phone's keyboard. The suite asks for
+  reduced motion; the motion checks turn it back on.
 
 - `tests/sso.spec.js`: single sign-on (docs/SSO.md), by keyboard, against a
   stand-in identity provider. Playwright starts `fake-idp-server.js` next to

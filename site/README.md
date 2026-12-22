@@ -48,15 +48,18 @@ It sends `message`, `role`, `name`, `email`, `organization`, and `meeting`, `tim
 
 ## Changing the site
 
-- Keep the same navigation in every HTML file, moving `aria-current="page"` to the current page's link. The logo links home. Only `contact.html` loads `site.js`; the navigation and expandable answers work without it.
+- Keep the same navigation in every HTML file, moving `aria-current="page"` to the current page's link. The logo links home.
+- There are two scripts. `site.js` runs the form on `contact.html`. On the home and lesson pages, `highlighter.js` holds the highlighter until the words it marks are on the screen. The navigation, the expandable answers and the highlights all work without JavaScript.
+- The highlighter is the one moment of motion to watch. Anything else that moves is quick feedback. Keep all of it inside the `prefers-reduced-motion: no-preference` block at the end of `styles.css`, so none of it runs for people who ask for less motion.
 - The name is always `<b class="brand">plato</b>`: bold, lowercase, and the boldest word in its sentence. Titles and alt text stay plain.
 - Serif type is the coach speaking. The yellow highlights explain the sample on this site. The app doesn't highlight the learner's words.
-- The screenshots are the real app with a sample lesson. The conversations and the learner's profile were written for this site, and the captions say so. Keep that true if you replace them. The three phone screens show the opening, the revision and the completed objectives, in order.
+- The screenshots are the real app with a sample lesson. The conversations and the learner's profile were written for this site, and the captions say so. Keep that true if you replace them.
+- A wide screen shows the whole lesson in one screenshot, with the notes below. A phone gets it in three: the opening, the revision and the completed objectives, each above the notes it illustrates. The numbers on the screenshots (`.pin`) match the notes. If you replace a screenshot, set `--x` and `--y`, in percent, so its numbers sit beside the right moment.
 - Keep the opening phone screen and the full lesson in one `<picture>` so the browser downloads just the version it needs. Keep the screen reader description for the full lesson in sync with the two additional phone screens.
 - Keep the lesson builder open by default so the homepage link takes educators straight to the example without JavaScript.
 - Before proposing this upstream, account for `trigger-deploy.yml`: pushes to `main` and `playground` trigger app deployments, even for changes only in `site/`. Exclude those changes or host the site in its own repository.
 
-`client/tests/site.test.js` checks claims against the app's grading rules, lesson limits, AI model, license and permissions. It also checks navigation and links. The [browser tests](../e2e/README.md) serve the site under `/about/`, run axe on every page, and check small screens, keyboard use, navigation without JavaScript and the form.
+`client/tests/site.test.js` checks claims against the app's grading rules, lesson limits, AI model, license and permissions. It also checks navigation and links. The [browser tests](../e2e/README.md) serve the site under `/about/`, run axe on every page, and check small screens, line lengths, tap targets, keyboard use, motion, navigation without JavaScript and the form.
 
 ## Where the other claims come from
 

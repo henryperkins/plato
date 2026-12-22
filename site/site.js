@@ -81,7 +81,12 @@ function showUnsent(why) {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const wrong = checked.filter((field) => !check(field));
-  if (wrong.length) { wrong[0].focus(); return; }
+  if (wrong.length) {
+    // On its own, focus() leaves the label off the screen in Safari.
+    wrong[0].focus({ preventScroll: true });
+    wrong[0].closest('.field').scrollIntoView({ block: 'nearest' });
+    return;
+  }
 
   unsent.hidden = true;
   result.textContent = '';

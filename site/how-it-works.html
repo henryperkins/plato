@@ -16,6 +16,7 @@
   <link rel="apple-touch-icon" href="assets/icon-128.png">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <script src="highlighter.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -38,21 +39,19 @@
     <section class="wrap band" id="lesson" aria-labelledby="title">
       <h1 id="title">One lesson, start to finish</h1>
       <p class="lead">In “Ask for what you need,” Jordan wants to join a site visit. The coach helps Jordan write a request their supervisor, Rosa, can answer in a few words.</p>
+      <!-- The numbers match the notes. A wide screen shows the whole lesson at once. A phone gets it in three parts, each above its own notes. -->
       <figure class="screen">
-        <div class="lesson-screens">
-          <div class="frame">
-            <picture>
-              <source media="(min-width: 48rem)" srcset="assets/lesson-1200.webp 1200w, assets/lesson-2304.webp 2304w" sizes="(min-width: 80rem) 72rem, 92vw" width="2304" height="1365">
-              <img src="assets/lesson-phone.webp" width="960" height="1657" fetchpriority="high" alt="The coach asks who Jordan needs something from. Jordan wants to join Rosa on a site visit. The coach asks for the first line of the request.">
-            </picture>
-            <span class="sr-only wide-only">Jordan opens with small talk. After feedback from the coach, Jordan asks to join Thursday’s visit, explains why and suggests meeting at the gate at 8. The overview on the right shows all three objectives ticked.</span>
-            <span class="pin" style="--x:88.2;--y:27.6" aria-hidden="true">1</span>
-            <span class="pin" style="--x:4.4;--y:67.4" aria-hidden="true">2</span>
-            <span class="pin" style="--x:12.4;--y:78.8" aria-hidden="true">3</span>
-            <span class="pin" style="--x:4.4;--y:87.2" aria-hidden="true">4</span>
-          </div>
-          <img src="assets/revision-phone.webp" width="960" height="1521" loading="lazy" alt="Jordan opens with small talk. The coach asks what Rosa should say yes to. Jordan rewrites the message to ask to join Thursday’s site visit, explains why and suggests meeting at the gate at 8. The coach says Jordan has reached the exemplar.">
-          <img src="assets/overview-phone.webp" width="960" height="1213" loading="lazy" alt="The lesson’s overview on a phone. Three objectives, all ticked, above a description of what finished work looks like.">
+        <div class="frame">
+          <picture>
+            <source media="(min-width: 48rem)" srcset="assets/lesson-1200.webp 1200w, assets/lesson-2304.webp 2304w" sizes="(min-width: 80rem) 72rem, 92vw" width="2304" height="1365">
+            <img src="assets/lesson-phone.webp" width="960" height="1657" fetchpriority="high" alt="The coach asks who Jordan needs something from. Jordan wants to join Rosa on a site visit. The coach asks for the first line of the request.">
+          </picture>
+          <span class="sr-only wide-only">Jordan opens with small talk. After feedback from the coach, Jordan asks to join Thursday’s visit, explains why and suggests meeting at the gate at 8. The overview on the right shows all three objectives ticked.</span>
+          <span class="pin phone-only" style="--x:90;--y:22.3" aria-hidden="true">1</span>
+          <span class="pin wide-only" style="--x:88.2;--y:27.6" aria-hidden="true">1</span>
+          <span class="pin wide-only" style="--x:4.4;--y:67.4" aria-hidden="true">2</span>
+          <span class="pin wide-only" style="--x:12.4;--y:78.8" aria-hidden="true">3</span>
+          <span class="pin wide-only" style="--x:4.4;--y:87.2" aria-hidden="true">4</span>
         </div>
         <figcaption>Real <b class="brand">plato</b> screens. We wrote both sides of this sample conversation for the site.</figcaption>
       </figure>
@@ -62,6 +61,11 @@
           <p>Every lesson has two to four objectives and a description of the finished work, which <b class="brand">plato</b> calls the exemplar.</p>
         </li>
         <li>
+          <div class="frame phone-only">
+            <img src="assets/revision-phone.webp" width="960" height="1521" loading="lazy" alt="Jordan opens with small talk. The coach asks what Rosa should say yes to. Jordan rewrites the message to ask to join Thursday’s site visit, explains why and suggests meeting at the gate at 8. The coach says Jordan has reached the exemplar.">
+            <span class="pin" style="--x:90;--y:23.1" aria-hidden="true">2</span>
+            <span class="pin" style="--x:9;--y:55.5" aria-hidden="true">3</span>
+          </div>
           <h2>Talk with the coach</h2>
           <p>The coach asks one question at a time. It points out what’s working and what’s missing, leaving the answer to you.</p>
         </li>
@@ -70,6 +74,10 @@
           <p>Type a reply, send a screenshot or share a link to your work. There’s no timer. You can stop and come back at any time.</p>
         </li>
         <li>
+          <div class="frame phone-only">
+            <img src="assets/overview-phone.webp" width="960" height="1213" loading="lazy" alt="The lesson’s overview on a phone. Three objectives, all ticked, above a description of what finished work looks like.">
+            <span class="pin" style="--x:90;--y:38.3" aria-hidden="true">4</span>
+          </div>
           <h2>Finish the lesson</h2>
           <p>You finish when you’ve met every objective and the coach gives your work a progress score of 10 out of 10.</p>
         </li>
@@ -117,7 +125,7 @@
             <div>
               <p>Describe what learners should be able to do and what finished work looks like. The lesson builder asks questions to pin down the objectives. You can preview the lesson before you create it.</p>
               <p>Then arrange lessons into courses, invite your learners and follow their progress. Institutions can connect Microsoft sign-in.</p>
-              <p><a class="button" href="contact.html?role=educator">Talk to us about teaching</a></p>
+              <p><a class="next" href="contact.html?role=educator">Talk to us about <span>teaching <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span></a></p>
             </div>
             <figure class="screen">
               <picture>
