@@ -128,6 +128,7 @@ Then log in and navigate to `/plato` to see the admin dashboard, or `/lessons` t
 plato/
   client/                React 19 + Vite SPA (learner and admin UI)
   server/                Node.js + Hono + AWS Lambda + DynamoDB (API, auth, data, AI proxy)
+  site/                  The public website about plato: plain files, no build step
   plugins/               Built-in and community plugins (e.g. plugins/slack)
   packages/plugin-sdk/   TypeScript types for plugin authors
   docs/plugins/          Plugin authoring docs (start at AUTHORING.md or AGENTS.md)
