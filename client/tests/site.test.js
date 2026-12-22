@@ -88,16 +88,17 @@ describe('what the site says matches the code', () => {
 });
 
 describe('navigation between the public pages', () => {
-  it('the homepage offers contact and the application links name AI Leaders', () => {
+  it('the homepage offers contact, and people apply to AI Leaders on its own site', () => {
     const pitch = home.match(/<div class="pitch">(.*?)<\/div>/s)[1];
     assert.match(plain(pitch), /coach adapts/);
     assert.match(pitch, /href="contact\.html">Talk to us</);
-    assert.doesNotMatch(pitch, /waitlist/);
+    assert.doesNotMatch(pitch, /Apply to/);
     for (const html of [home, lesson]) {
-      const links = [...html.matchAll(/<a [^>]*href="https:\/\/plato\.courses\/waitlist"[^>]*>(.*?)<\/a>/gs)];
-      assert.ok(links.length);
-      for (const [, label] of links) assert.match(plain(label), /AI Leaders/);
+      const links = [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)].filter(([, , label]) => plain(label) === 'Apply to AI Leaders');
+      assert.deepEqual(links.map(([, href]) => href), ['https://ai-leaders.org/#apply']);
     }
+    // The app's own wait-list page doesn't explain AI Leaders.
+    for (const [file, html] of Object.entries(pages)) assert.doesNotMatch(html, /plato\.courses\/waitlist/, file);
   });
 
   it('every page has its own title and the same links in the main navigation', () => {
@@ -134,7 +135,7 @@ describe('navigation between the public pages', () => {
     const links = Object.values(pages).flatMap(hrefs);
     const app = read('client/src/App.jsx');
     const routes = links.filter((href) => href.startsWith('https://plato.courses/')).map((href) => new URL(href).pathname);
-    assert.ok(routes.includes('/login') && routes.includes('/waitlist'));
+    assert.ok(routes.includes('/login'));
     for (const route of routes) assert.ok(app.includes(`path="${route}"`), route);
     const files = links.flatMap((href) => href.match(/^https:\/\/github\.com\/1111philo\/plato\/blob\/main\/(.+)$/)?.[1] ?? []);
     assert.ok(files.length > 0);

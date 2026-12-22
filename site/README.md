@@ -10,7 +10,7 @@ The public website explains **plato** to educators, employers and learners, and 
 | [Open source](open-source.html) | The license, AI model, Data Trace and access to learner data |
 | [Talk to us](contact.html) | The inquiry and meeting-request form |
 
-It ties into the app with links only, to sign in or apply to the AI Leaders wait list on plato.courses (Henry, 2026-12-21). The app's wait-list form can be added later without redoing the page, because the app already accepts entries from other sites ([`docs/WAITLIST_API.md`](../docs/WAITLIST_API.md)).
+It ties into the app with links only (Henry, 2026-12-21). "Sign in" opens plato.courses. "Apply to AI Leaders" opens [the form on ai-leaders.org](https://ai-leaders.org/#apply), because plato.courses/waitlist doesn't explain the program (Henry, 2026-12-22). Both forms add people to the same wait list. The app's wait-list form can be added later without redoing the page, because the app already accepts entries from other sites ([`docs/WAITLIST_API.md`](../docs/WAITLIST_API.md)).
 
 There is no build step. To see it, serve this folder and open the address it prints:
 
@@ -70,7 +70,7 @@ It sends `message`, `role`, `name`, `email`, `organization`, and `meeting`, `tim
 | Institutions can connect Microsoft sign-in | `docs/SSO.md` |
 | No outside analytics or advertising; **plato**'s own records of sign-ins, lesson activity and opened notifications | The services listed in `client/src/lib/transparency.js`, and the server's audit log, activity fields and `notify:state` |
 | Amazon doesn't use prompts or replies to train models | [Amazon Bedrock FAQs](https://aws.amazon.com/bedrock/faqs/), under Security |
-| The AI Leaders application asks about phone, employment and learning goals | [The application](https://plato.courses/waitlist) and its [public field definitions](https://plato.courses/v1/user-fields) |
+| The AI Leaders application asks for details including phone number, employment status and learning goals | [The form on ai-leaders.org](https://ai-leaders.org/#apply), which gets these questions from plato.courses' [public field definitions](https://plato.courses/v1/user-fields) |
 | AI Leaders is a free micro-credential run by the University of Illinois Chicago Open Source Fund | The report on ai-leaders.org |
 | No truly open model on Amazon Bedrock meets **plato**'s bar yet | `SERVICES.model` in `client/src/lib/transparency.js` |
 | The coach guides and leaves the answer to the learner | "Scaffold, don't solve" in `client/prompts/coach.md` |
