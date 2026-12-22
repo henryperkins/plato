@@ -16,6 +16,7 @@ const filenames = readdirSync(new URL('../../site/', import.meta.url)).filter((f
 const pages = Object.fromEntries(filenames.map((file) => [file, read(`site/${file}`)]));
 const home = pages['index.html'];
 const lesson = pages['how-it-works.html'];
+const research = pages['research.html'];
 const open = pages['open-source.html'];
 const plain = (markup) => markup.replace(/<span class="speaker">.*?<\/span>|<[^>]+>/gs, '').replace(/\s+/g, ' ').trim();
 /** A file's text on one line, without markdown's bold. */
@@ -47,8 +48,8 @@ describe('what the site shows is what plato does', () => {
   });
 
   it('the quote check cannot establish who wrote text pasted from elsewhere', () => {
-    const quote = 'Could I come with you on Thursday’s site visit?';
-    assert.ok(counts('What do you need?', `Here is what ChatGPT wrote for me: ${quote}`, quote));
+    const quote = 'Freezer 2 is at 20 degrees, and it should be at 0.';
+    assert.ok(counts('What would you write?', `Here is what ChatGPT wrote for me: ${quote}`, quote));
     assert.match(plain(lesson), /can’t tell (?:whether|if) you wrote/);
     assert.doesNotMatch(plain(lesson), /words are the learner’s own/);
   });
@@ -98,6 +99,24 @@ describe('what the site says matches the code', () => {
       assert.ok(prose(file).includes('<BrandText>{TRACKING}</BrandText>'), file);
     }
     assert.ok(prose('docs/SECURITY_AND_TESTING.md').includes(TRACKING), 'docs/SECURITY_AND_TESTING.md');
+  });
+});
+
+describe('the studies on the Research page', () => {
+  it('are recent, and each one is dated and linked to the paper', () => {
+    const papers = [...research.matchAll(/<p>(.*?)<\/p>/gs)].map(([, text]) => text).filter((text) => text.includes('https://doi.org/'));
+    assert.equal(papers.length, 6);
+    for (const text of papers) {
+      // The team asked for studies from about the last five years (December 2026).
+      const [year] = plain(text).match(/\b(?:19|20)\d{2}\b/) ?? [];
+      assert.ok(Number(year) >= 2021, plain(text));
+    }
+    assert.match(plain(research), /None of them tested plato itself/);
+  });
+
+  it('come with their source and limits in the site’s documentation', () => {
+    const sources = hrefs(research).filter((href) => href.startsWith('https://doi.org/'));
+    for (const source of sources) assert.ok(read('site/README.md').includes(source), source);
   });
 });
 

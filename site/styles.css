@@ -180,7 +180,9 @@ h1 .brand, h2 .brand, .button .brand { font-weight: 800; }
 .t-success-check svg { display: block; overflow: visible; }
 .shows svg { width: 1.125rem; height: 1.125rem; fill: currentColor; }
 .shows path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.proof figcaption { margin-top: 0.75rem; text-align: right; text-wrap: balance; }
+.proof figcaption { margin-bottom: 1rem; text-wrap: balance; }
+.proof figcaption b { display: inline-block; font-weight: 600; color: var(--text); }
+.proof .fine { margin-top: 0.75rem; text-align: right; }
 
 mark {
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
