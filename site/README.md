@@ -5,12 +5,12 @@ The public website explains **plato** to educators, employers and learners, and 
 | Page | Contents |
 | --- | --- |
 | [Home](index.html) | A sample exchange, uses for each audience and the link to AI Leaders |
-| [How it works](how-it-works.html) | A lesson in screenshots, with expandable answers about grading, personalization and building lessons |
+| [How it works](how-it-works.html) | A lesson in screenshots, answers about grading and personalization, and the [lesson builder](how-it-works.html#builder) |
 | [Research](research.html) | The three studies and the team's reasons for keeping lessons short |
 | [Open source](open-source.html) | The license, AI model, Data Trace and access to learner data |
 | [Talk to us](contact.html) | The inquiry and meeting-request form |
 
-It ties into the app with links only, to sign in or join the wait list on plato.courses (Henry, 2026-12-21). The app's wait-list form can be added later without redoing the page, because the app already accepts entries from other sites ([`docs/WAITLIST_API.md`](../docs/WAITLIST_API.md)).
+It ties into the app with links only, to sign in or apply to the AI Leaders wait list on plato.courses (Henry, 2026-12-21). The app's wait-list form can be added later without redoing the page, because the app already accepts entries from other sites ([`docs/WAITLIST_API.md`](../docs/WAITLIST_API.md)).
 
 There is no build step. To see it, serve this folder and open the address it prints:
 
@@ -25,12 +25,15 @@ Internal links and assets use relative addresses. Serve the whole folder at a do
 The site is ready for review. These decisions still need a person before launch.
 
 - [ ] **Domain and host.** Any static host works. In each HTML file, make `og:image` a full address and add `og:url` and `<link rel="canonical">` for that page. Leave `?role=` out of the contact page's metadata.
-- [ ] **Where inquiries go.** See "Connect the form". Say on the contact page who reads the message. `1111@philosophers.group` is a placeholder until someone confirms it.
+- [ ] **Where inquiries go.** See "Connect the form". Confirm who replies and how soon, then say so on the contact page. `1111@philosophers.group` is a placeholder until someone confirms it.
+- [ ] **Educators and employers.** Confirm what the team offers each group, who hosts the classroom and what it costs.
+- [ ] **AI Leaders count.** Review the homepage sentence with Blake. Ask how many of the 1,813 learners in [his November post](https://philosophers.group/leading-with-purpose-lets-turn-social-action-into-living-wage-careers/) joined **plato**. The [cohort report](https://ai-leaders.org/report) distinguishes applicants, people who joined **plato** and Slack, and active learners.
+- [ ] **Lesson time.** Recheck the estimate around December 28, 2026. Use the method below and update `client/tests/site.test.js` with the date and median when revising the estimate.
 - [ ] **Copy and claims.** The sources are listed below. The team hasn't approved the wording, the choice of studies, or the yellow, which is new to the brand.
 - [ ] **Privacy policy.** Replace both dashed placeholders (`class="todo"`) in `contact.html`, beside the send button and in the footer. Add the same footer link on the other pages. The policy has to cover what the form asks for, who reads it and how long it's kept.
 - [ ] **Learners' data.** "What happens to learners' data" in `open-source.html` doesn't link to plato.courses/privacy, because that page still says there is no tracking. Add the link once its correction is live.
 - [ ] **Demo video.** If one becomes available, "One lesson, start to finish" in `how-it-works.html` is the place for it.
-- [ ] **The link back from ai-leaders.org.**
+- [ ] **The link back from ai-leaders.org.** When arranging it, ask the site owner to correct the MIT reference to [AGPL-3.0](../LICENSE) for **plato**.
 
 ## Connect the form
 
@@ -38,7 +41,8 @@ The form lives in `contact.html`. With JavaScript, a `mailto:` action tells peop
 
 1. Set both the visible address and the `mailto:` link on `#contact-email` to the confirmed public email. The script uses that link if delivery fails.
 2. Replace the form's `action` with an `https:` address that accepts a form post from another site, allows the site to read the response and answers with a success status. Delete `enctype`. If the service needs an extra field such as a public form key, add it as a hidden input. Everything in this folder is public. Never put a secret here, including a wait-list API key (`wlk_…`).
-3. Test delivery and the email fallback. Check both `contact.html?role=educator` and `contact.html?role=employer`: the script selects the corresponding role, and the visitor can change it. General inquiries start with no role selected.
+3. Test delivery and the email fallback. Check both `contact.html?role=educator` and `contact.html?role=employer`. The script selects the corresponding role, and the visitor can change it. General inquiries start with no role selected.
+4. Request a meeting, enter times, follow a link and go Back. When the browser restores the meeting request, check that the times are visible. After a failed send, edit the message and clear the meeting request. Both the copy and the email draft should reflect the edits and omit meeting details.
 
 It sends `message`, `role`, `name`, `email`, `organization`, and `meeting`, `times` and `time_zone` when someone asks for a meeting.
 
@@ -46,8 +50,10 @@ It sends `message`, `role`, `name`, `email`, `organization`, and `meeting`, `tim
 
 - Keep the same navigation in every HTML file, moving `aria-current="page"` to the current page's link. The logo links home. Only `contact.html` loads `site.js`; the navigation and expandable answers work without it.
 - The name is always `<b class="brand">plato</b>`: bold, lowercase, and the boldest word in its sentence. Titles and alt text stay plain.
-- Serif type is the coach speaking. Yellow marks a learner's words that counted.
-- The screenshots are the real app with a sample lesson. The conversations and the learner's profile were written for this site, and the captions say so. Keep that true if you replace them.
+- Serif type is the coach speaking. The yellow highlights explain the sample on this site. The app doesn't highlight the learner's words.
+- The screenshots are the real app with a sample lesson. The conversations and the learner's profile were written for this site, and the captions say so. Keep that true if you replace them. The three phone screens show the opening, the revision and the completed objectives, in order.
+- Keep the opening phone screen and the full lesson in one `<picture>` so the browser downloads just the version it needs. Keep the screen reader description for the full lesson in sync with the two additional phone screens.
+- Keep the lesson builder open by default so the homepage link takes educators straight to the example without JavaScript.
 - Before proposing this upstream, account for `trigger-deploy.yml`: pushes to `main` and `playground` trigger app deployments, even for changes only in `site/`. Exclude those changes or host the site in its own repository.
 
 `client/tests/site.test.js` checks claims against the app's grading rules, lesson limits, AI model, license and permissions. It also checks navigation and links. The [browser tests](../e2e/README.md) serve the site under `/about/`, run axe on every page, and check small screens, keyboard use, navigation without JavaScript and the form.
@@ -56,17 +62,18 @@ It sends `message`, `role`, `name`, `email`, `organization`, and `meeting`, `tim
 
 | On the site | Source |
 | --- | --- |
+| About half an hour per lesson | On December 22, 2026, the [public health report](https://plato.courses/v1/health/agents) showed a median of 17 learner messages per completed public lesson in both the 7-day and 30-day windows (`lessons.medianExchanges`). At [1.8 minutes per message](../client/src/lib/constants.js), that gives an estimated 30.6 minutes. The 11-message design target is separate. |
+| The quote check can't establish authorship | [The reviewer](../client/prompts/assessor.md) evaluates the evidence. [The code](../client/src/lib/assessment.js) matches quotes against the conversation and checks for wording copied from the coach. |
 | The profile changes how the coach teaches, not what a learner has to show | "Use the learner profile for how you teach, not what you teach" in `client/prompts/coach.md` |
 | Learners can read their profile, and it follows the notes they add | "Learner Profile" in `client/src/pages/Settings.jsx` |
 | The coach knows what a learner showed in the unit's other lessons | "Course progress" in `docs/ARCHITECTURE.md` |
 | Institutions can connect Microsoft sign-in | `docs/SSO.md` |
 | No outside analytics or advertising; **plato**'s own records of sign-ins, lesson activity and opened notifications | The services listed in `client/src/lib/transparency.js`, and the server's audit log, activity fields and `notify:state` |
 | Amazon doesn't use prompts or replies to train models | [Amazon Bedrock FAQs](https://aws.amazon.com/bedrock/faqs/), under Security |
-| The wait list is for the classroom where AI Leaders is taught | The wait-list form on ai-leaders.org, which posts to plato.courses |
-| 1,813 learners joined AI Leaders in two cohorts | [Blake's post, November 20, 2026](https://philosophers.group/leading-with-purpose-lets-turn-social-action-into-living-wage-careers/) |
+| The AI Leaders application asks about phone, employment and learning goals | [The application](https://plato.courses/waitlist) and its [public field definitions](https://plato.courses/v1/user-fields) |
 | AI Leaders is a free micro-credential run by the University of Illinois Chicago Open Source Fund | The report on ai-leaders.org |
 | No truly open model on Amazon Bedrock meets **plato**'s bar yet | `SERVICES.model` in `client/src/lib/transparency.js` |
 | The coach guides and leaves the answer to the learner | "Scaffold, don't solve" in `client/prompts/coach.md` |
 | The coach's grading stands when the check can't run twice in a row | `checkGrading` in `client/src/lib/lessonEngine.js` |
-| Sadler 1989, Chi and others 1994, VanLehn 2011 | The papers linked on the page. They support the approach; none tested **plato** |
+| Sadler 1989, Chi and others 1994, VanLehn 2011 | The papers linked on the page, including [Sadler's abstract](https://link.springer.com/article/10.1007/BF00117714). They support the approach. None tested **plato** |
 | Short lessons are the team's own choice | [**plato**'s Microlearning](https://philosophers.group/platos-microlearning/) |

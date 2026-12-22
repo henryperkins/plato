@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { groundVerdict } from '../src/lib/assessment.js';
 import { can } from '../src/lib/permissions.js';
-import { MAX_EXCHANGES, MAX_OBJECTIVES, MIN_OBJECTIVES, MINS_PER_EXCHANGE, MAX_PROGRESS } from '../src/lib/constants.js';
+import { MAX_OBJECTIVES, MIN_OBJECTIVES, MINS_PER_EXCHANGE, MAX_PROGRESS } from '../src/lib/constants.js';
 import { SERVICES } from '../src/lib/transparency.js';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -19,7 +19,7 @@ const open = pages['open-source.html'];
 const plain = (markup) => markup.replace(/<span class="speaker">.*?<\/span>|<[^>]+>/gs, '').replace(/\s+/g, ' ').trim();
 const hrefs = (markup) => [...markup.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
 
-/** Whether plato's own code accepts `quote` as the learner's, in a two-message lesson. */
+/** Whether a quote passes the code check after the AI has accepted it. */
 function counts(coach, learner, quote = learner) {
   const transcript = [{ by: 'coach', text: coach }, { by: 'learner', text: learner }];
   const verdict = { objectives: [{ n: 1, shown: true, quote }] };
@@ -40,13 +40,27 @@ describe('what the site shows is what plato does', () => {
     const sentences = [...proof.matchAll(/<mark>(.*?)<\/mark>/gs)].map((match) => plain(match[1]));
     assert.equal(sentences.length, 3);
     for (const sentence of sentences) assert.ok(counts(coach, sentences.join(' '), sentence), sentence);
+    assert.match(plain(proof), /We highlighted the words that met each objective/);
+  });
+
+  it('the quote check cannot establish who wrote text pasted from elsewhere', () => {
+    const quote = 'Could I come with you on Thursday’s site visit?';
+    assert.ok(counts('What do you need?', `Here is what ChatGPT wrote for me: ${quote}`, quote));
+    assert.match(plain(lesson), /can’t tell (?:whether|if) you wrote/);
+    assert.doesNotMatch(plain(lesson), /words are the learner’s own/);
   });
 });
 
 describe('what the site says matches the code', () => {
-  it('lesson length, objectives and completion score', () => {
-    assert.equal(Math.round(MAX_EXCHANGES * MINS_PER_EXCHANGE), 20);
-    assert.match(plain(home), /designed to take about 20 minutes/);
+  it('the time estimate uses completed public lessons', () => {
+    // Snapshot of /v1/health/agents, 2026-12-22. Recheck with site/README.md.
+    const medianExchanges = 17;
+    assert.equal(Math.round(medianExchanges * MINS_PER_EXCHANGE), 31);
+    assert.match(plain(home), /about half an hour/);
+    assert.doesNotMatch(plain(home), /20 minutes/);
+  });
+
+  it('lesson objectives and completion score', () => {
     assert.deepEqual([MIN_OBJECTIVES, MAX_OBJECTIVES], [2, 4]);
     assert.match(plain(lesson), /two to four objectives/);
     assert.ok(plain(lesson).includes(`met every objective and the coach gives your work a progress score of ${MAX_PROGRESS} out of ${MAX_PROGRESS}`));
@@ -74,6 +88,18 @@ describe('what the site says matches the code', () => {
 });
 
 describe('navigation between the public pages', () => {
+  it('the homepage offers contact and the application links name AI Leaders', () => {
+    const pitch = home.match(/<div class="pitch">(.*?)<\/div>/s)[1];
+    assert.match(plain(pitch), /coach adapts/);
+    assert.match(pitch, /href="contact\.html">Talk to us</);
+    assert.doesNotMatch(pitch, /waitlist/);
+    for (const html of [home, lesson]) {
+      const links = [...html.matchAll(/<a [^>]*href="https:\/\/plato\.courses\/waitlist"[^>]*>(.*?)<\/a>/gs)];
+      assert.ok(links.length);
+      for (const [, label] of links) assert.match(plain(label), /AI Leaders/);
+    }
+  });
+
   it('every page has its own title and the same links in the main navigation', () => {
     const titles = new Set();
     const header = (html) => html.match(/<header\b.*?<\/header>/s)[0];

@@ -18,11 +18,30 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 800 }], ['pho
   test(`lesson details open by keyboard and are accessible on a ${name}`, async ({ page, siteUrl }) => {
     await page.setViewportSize(viewport);
     await page.goto(siteUrl);
+    const phoneImages = [];
+    page.on('request', (request) => {
+      if (request.url().endsWith('-phone.webp')) phoneImages.push(request.url());
+    });
     await page.getByRole('link', { name: 'See a lesson' }).click();
     await expect(page).toHaveURL(siteUrl + 'how-it-works.html');
+    const screens = page.locator('#lesson .screen img:visible');
+    await expect(screens).toHaveCount(name === 'phone' ? 3 : 1);
+    await screens.first().evaluate((img) => img.decode());
+    if (name === 'phone') {
+      expect(phoneImages.filter((url) => url.endsWith('/lesson-phone.webp'))).toHaveLength(1);
+    } else {
+      expect(phoneImages).toEqual([]);
+    }
     for (const id of ['quote', 'profile', 'builder']) {
       const details = page.locator(`#${id}`);
-      await details.locator('summary').press('Enter');
+      const summary = details.locator('summary');
+      await expect(summary.getByRole('heading', { level: 2 })).toBeVisible();
+      if (id === 'builder') {
+        await expect(details.locator('img')).toBeVisible();
+        await summary.press('Enter');
+        await expect(details.locator('img')).toBeHidden();
+      }
+      await summary.press('Enter');
       await expect(details).toHaveAttribute('open', '');
     }
     await expectAccessible(page, { label: `lesson details, ${name}` });
@@ -45,6 +64,13 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 800 }], ['pho
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+  test('educators can go straight to the lesson builder', async ({ page, siteUrl }) => {
+    await page.goto(siteUrl);
+    await page.getByRole('link', { name: /lesson builder/i }).click();
+    await expect(page).toHaveURL(siteUrl + 'how-it-works.html#builder');
+    await expect(page.locator('#builder img')).toBeInViewport();
+  });
+
   test('the mobile navigation reaches every page and returns home', async ({ page, siteUrl }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(siteUrl);
@@ -62,7 +88,7 @@ for (const file of sitePages) {
   test(`${file}: reflows at 320 px, including expanded content`, async ({ page, siteUrl }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(siteUrl + file);
-    for (const summary of await page.locator('summary').all()) await summary.click();
+    await page.locator('details').evaluateAll((panels) => panels.forEach((panel) => { panel.open = true; }));
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   });
@@ -102,6 +128,34 @@ for (const file of sitePages) {
   });
 }
 
+test('each information page ends with a way to contact the team', async ({ page, siteUrl }) => {
+  for (const file of ['how-it-works.html', 'research.html', 'open-source.html']) {
+    await page.goto(siteUrl + file);
+    const actions = page.getByRole('main').locator('.actions').last();
+    await actions.getByRole('link', { name: 'Talk to us', exact: true }).click();
+    await expect(page).toHaveURL(siteUrl + 'contact.html');
+  }
+});
+
+test('forced colors keep the white logo, highlighted words and ticks visible', async ({ page, siteUrl }) => {
+  await page.goto(siteUrl);
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme });
+    const pairs = await page.evaluate(() => {
+      const style = (selector) => getComputedStyle(document.querySelector(selector));
+      return [
+        ['logo', 'rgb(255, 255, 255)', style('.logo img').backgroundColor],
+        ['sample', style('.said mark').color, style('.said mark').backgroundColor],
+        ['tick', style('#tick path').stroke, style('.shows').color],
+      ];
+    });
+    for (const [part, foreground, background] of pairs) {
+      expect(background, part).not.toMatch(/^rgba\(.*, 0\)$/);
+      expect(foreground, part).not.toBe(background);
+    }
+  }
+});
+
 test('the name is always bold, lowercase, and bolder than the words around it', async ({ page, siteUrl }) => {
   let total = 0;
   for (const file of sitePages) {
@@ -132,6 +186,9 @@ test('audience links suggest an editable role, while general inquiries start bla
   await page.getByLabel('a learner').check();
   await expect(page.getByLabel('a learner')).toBeChecked();
   await page.getByRole('link', { name: 'plato home' }).click();
+  await page.goBack();
+  await expect(page.getByLabel('a learner')).toBeChecked();
+  await page.getByRole('link', { name: 'plato home' }).click();
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Talk to us' }).click();
   await expect(page.locator('input[name="role"]:checked')).toHaveCount(0);
 });
@@ -151,6 +208,26 @@ test('the employer link sets the role, and validation goes to the first missing 
 test.describe('the form', () => {
   test.beforeEach(({ page, siteUrl }) => page.goto(siteUrl + 'contact.html'));
 
+  test('Back restores meeting times with the checkbox, and opting out excludes them', async ({ page }) => {
+    await fillIn(page);
+    const meeting = page.getByLabel('I’d like a meeting');
+    const times = page.getByLabel('Days and times that suit you');
+    await meeting.check();
+    await times.fill('Monday at 11');
+    await page.getByRole('link', { name: 'Research' }).click();
+    await page.goBack();
+    await expect(meeting).toBeChecked();
+    await expect(times).toBeVisible();
+    await expect(times).toHaveValue('Monday at 11');
+    await meeting.uncheck();
+    await expect(times).toBeHidden();
+    const keys = await page.locator('form').evaluate((form) => [...new FormData(form).keys()]);
+    for (const key of ['meeting', 'times', 'time_zone']) expect(keys).not.toContain(key);
+    await send(page);
+    await expect(page.getByLabel('Your message')).toBeVisible();
+    await expect(page.getByLabel('Your message')).not.toHaveValue(/Monday|meeting/);
+  });
+
   test('says nothing was sent while it has no inbox, and hands the message back', async ({ page }) => {
     await fillIn(page);
     await page.getByLabel('I’d like a meeting').check();
@@ -159,6 +236,11 @@ test.describe('the form', () => {
     await expect(page.locator('.contact-form').getByRole('status')).toContainText('Nothing has been sent');
     await expect(page.getByLabel('Your message')).toHaveValue(/Safety talks[\s\S]+Avery Stone, avery@example\.com[\s\S]+an educator[\s\S]+Tuesday after 2/);
     await expect(page.getByRole('link', { name: 'Open in your email app' })).toHaveAttribute('href', /^mailto:.+Safety%20talks/);
+    await page.getByLabel('I’d like a meeting').uncheck();
+    await page.getByLabel('an employer').check();
+    await expect(page.getByLabel('Your message')).toHaveValue(/an employer/);
+    await expect(page.getByLabel('Your message')).not.toHaveValue(/Tuesday|meeting/);
+    await expect(page.locator('[data-mail]')).not.toHaveAttribute('href', /Tuesday|meeting/);
   });
 
   test('sends to the address in its action, and keeps the message if that fails', async ({ page }) => {
@@ -181,6 +263,26 @@ test.describe('the form', () => {
     await expect(page.locator('[data-mail]')).toHaveAttribute('href', /^mailto:team@example\.org\?/);
     await expect(page.getByLabel('Your message')).toHaveValue(/Safety talks/);
 
+    const revised = 'A workshop for teachers & crew leads?';
+    const message = page.getByLabel('What would you like to use plato for?');
+    await message.fill(revised);
+    await expect(message).toBeFocused();
+    await expect(page.getByLabel('Your message')).toHaveValue(/^A workshop/);
+    const mail = new URL(await page.locator('[data-mail]').getAttribute('href'));
+    expect(mail.searchParams.get('body')).toEqual(await page.getByLabel('Your message').inputValue());
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (text) => { window.copied = text; } },
+      });
+    });
+    await page.getByRole('button', { name: 'Copy message' }).click();
+    expect(await page.evaluate(() => window.copied)).toEqual(mail.searchParams.get('body'));
+    await expect(page.locator('.contact-form').getByRole('status')).toHaveText('Copied.');
+    await page.getByLabel('Organization').fill('Example School');
+    await expect(page.locator('.contact-form').getByRole('status')).toContainText('didn’t send');
+    await expect(page.getByLabel('Your message')).toHaveValue(/Example School/);
+    expect(sent).toHaveLength(1);
+
     status = 200;
     await send(page);
     await expect(page.locator('.contact-form').getByRole('status')).toHaveText('Sent, with your request for a meeting. Thank you for writing to us.');
@@ -191,6 +293,6 @@ test.describe('the form', () => {
     expect(sent).toHaveLength(3);
     expect(sent[1]).toContain('time_zone');
     expect(sent[2]).not.toContain('time_zone');
-    for (const value of ['Safety talks for new crew leads.', 'an educator', 'Avery Stone', 'avery@example.com']) expect(sent[1]).toContain(value);
+    for (const value of [revised, 'an educator', 'Avery Stone', 'avery@example.com']) expect(sent[1]).toContain(value);
   });
 });

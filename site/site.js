@@ -13,13 +13,26 @@ const contactEmail = document.querySelector('#contact-email');
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 form.noValidate = true;
-when.hidden = !meeting.checked;
 form.querySelector('#zone').textContent = `Your time zone, ${zone}, is sent with your message.`;
-meeting.addEventListener('change', () => { when.hidden = !meeting.checked; });
 
-// The audience links carry only the role. Visitors can still change it.
+function syncMeeting() {
+  when.hidden = !meeting.checked;
+}
+
+// Back can restore the checkbox after this script runs, without a change event.
+syncMeeting();
+window.addEventListener('pageshow', syncMeeting);
+meeting.addEventListener('input', syncMeeting);
+
+// Disabling the field before pageshow would prevent Chromium restoring its value.
+form.addEventListener('formdata', ({ formData }) => {
+  if (meeting.checked) formData.set('time_zone', zone);
+  else formData.delete('times');
+});
+
+// Suggest a role only if the browser hasn't already restored the visitor's choice.
 const audience = new URLSearchParams(location.search).get('role');
-if (audience === 'educator' || audience === 'employer') role.value = `an ${audience}`;
+if (!role.value && (audience === 'educator' || audience === 'employer')) role.value = `an ${audience}`;
 
 /** Shows or clears one field's error. Returns whether the field is fine. */
 function check(field) {
@@ -36,6 +49,7 @@ form.addEventListener('input', ({ target }) => {
   const field = target.type === 'radio' ? role[0] : target;
   const holder = field.type === 'radio' ? field.closest('fieldset') : field;
   if (holder.hasAttribute('aria-invalid')) check(field);
+  if (!unsent.hidden) updateUnsent();
 });
 
 /** The answers as a message a person can read. */
@@ -46,14 +60,21 @@ function asText(data) {
   return lines.join('\n');
 }
 
-function showUnsent(why, data) {
-  const text = asText(data);
-  result.textContent = `${why} You can email it to ${contactEmail.textContent}, or copy it.`;
+let unsentNotice;
+function updateUnsent() {
+  const text = asText(new FormData(form));
+  // Clear a previous “Copied” message without announcing every keystroke.
+  if (result.textContent !== unsentNotice) result.textContent = unsentNotice;
   copy.value = text;
   unsent.querySelector('[data-mail]').href = `${contactEmail.href}?subject=${encodeURIComponent('About plato')}&body=${encodeURIComponent(text)}`;
-  unsent.hidden = false;
   copy.style.height = 'auto';
   copy.style.height = `${copy.scrollHeight + 4}px`;
+}
+
+function showUnsent(why) {
+  unsentNotice = `${why} You can email it to ${contactEmail.textContent}, or copy it.`;
+  unsent.hidden = false;
+  updateUnsent();
   unsent.scrollIntoView({ block: 'nearest' });
 }
 
@@ -62,28 +83,26 @@ form.addEventListener('submit', async (event) => {
   const wrong = checked.filter((field) => !check(field));
   if (wrong.length) { wrong[0].focus(); return; }
 
-  const data = new FormData(form);
-  if (!meeting.checked) data.delete('times');
-  else data.set('time_zone', zone);
   unsent.hidden = true;
   result.textContent = '';
 
   if (!form.action.startsWith('https:')) {
-    showUnsent('Nothing has been sent, because this form isn’t connected to an inbox yet. Your message is ready.', data);
+    showUnsent('Nothing has been sent, because this form isn’t connected to an inbox yet. Your message is ready.');
     return;
   }
+  const data = new FormData(form);
   send.disabled = true;
   result.textContent = 'Sending…';
   try {
     const response = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error(`${response.status}`);
     form.reset();
-    when.hidden = true;
+    syncMeeting();
     result.textContent = data.has('meeting')
       ? 'Sent, with your request for a meeting. Thank you for writing to us.'
       : 'Sent. Thank you for writing to us.';
   } catch {
-    showUnsent('Your message didn’t send. Try again in a minute.', data);
+    showUnsent('Your message didn’t send. Try again in a minute.');
   } finally {
     send.disabled = false;
   }

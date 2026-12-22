@@ -39,15 +39,19 @@
       <h1 id="title">One lesson, start to finish</h1>
       <p class="lead">In “Ask for what you need,” Jordan wants to join a site visit. The coach helps Jordan write a request their supervisor, Rosa, can answer in a few words.</p>
       <figure class="screen">
-        <div class="frame wide-only">
-          <img src="assets/lesson-1200.webp" srcset="assets/lesson-1200.webp 1200w, assets/lesson-2304.webp 2304w" sizes="(min-width: 80rem) 72rem, 92vw" width="2304" height="1365" loading="lazy" alt="A finished lesson called Ask for what you need. On the left, the learner’s conversation with the coach, which ends: You’ve reached the exemplar. On the right, three objectives, all ticked, above a description of what finished work looks like.">
-          <span class="pin" style="--x:86.2;--y:28.7" aria-hidden="true">1</span>
-          <span class="pin" style="--x:4.4;--y:67.4" aria-hidden="true">2</span>
-          <span class="pin" style="--x:12.4;--y:78.8" aria-hidden="true">3</span>
-          <span class="pin" style="--x:4.4;--y:87.2" aria-hidden="true">4</span>
-        </div>
-        <div class="phones">
-          <img src="assets/lesson-phone.webp" width="960" height="1657" loading="lazy" alt="The start of the lesson on a phone. The coach says what the learner will have by the end, and asks who they need something from. The learner answers, and the coach asks for the first line of the message.">
+        <div class="lesson-screens">
+          <div class="frame">
+            <picture>
+              <source media="(min-width: 48rem)" srcset="assets/lesson-1200.webp 1200w, assets/lesson-2304.webp 2304w" sizes="(min-width: 80rem) 72rem, 92vw" width="2304" height="1365">
+              <img src="assets/lesson-phone.webp" width="960" height="1657" fetchpriority="high" alt="The coach asks who Jordan needs something from. Jordan wants to join Rosa on a site visit. The coach asks for the first line of the request.">
+            </picture>
+            <span class="sr-only wide-only">Jordan opens with small talk. After feedback from the coach, Jordan asks to join Thursday’s visit, explains why and suggests meeting at the gate at 8. The overview on the right shows all three objectives ticked.</span>
+            <span class="pin" style="--x:88.2;--y:27.6" aria-hidden="true">1</span>
+            <span class="pin" style="--x:4.4;--y:67.4" aria-hidden="true">2</span>
+            <span class="pin" style="--x:12.4;--y:78.8" aria-hidden="true">3</span>
+            <span class="pin" style="--x:4.4;--y:87.2" aria-hidden="true">4</span>
+          </div>
+          <img src="assets/revision-phone.webp" width="960" height="1521" loading="lazy" alt="Jordan opens with small talk. The coach asks what Rosa should say yes to. Jordan rewrites the message to ask to join Thursday’s site visit, explains why and suggests meeting at the gate at 8. The coach says Jordan has reached the exemplar.">
           <img src="assets/overview-phone.webp" width="960" height="1213" loading="lazy" alt="The lesson’s overview on a phone. Three objectives, all ticked, above a description of what finished work looks like.">
         </div>
         <figcaption>Real <b class="brand">plato</b> screens. We wrote both sides of this sample conversation for the site.</figcaption>
@@ -75,8 +79,9 @@
     <div class="tint">
       <div class="wrap questions">
         <details id="quote">
-          <summary>What counts as your own work?</summary>
-          <p class="lead">When the coach says you’ve met an objective, a second AI agent checks the evidence. For a written answer, it quotes your words. <b class="brand">plato</b> checks that the quote came from you. A screenshot can also count as evidence.</p>
+          <summary><h2>How is my work checked?</h2></summary>
+          <p class="lead">When the coach says you’ve met an objective, an AI reviewer looks for evidence. For a written answer, it quotes your message. A screenshot can also count as evidence.</p>
+          <p><b class="brand">plato</b> checks that the quote appears in your messages and looks for wording copied from the coach. It can’t tell whether you wrote the text or pasted it from another source, including another AI. The reviewer can still reject a generic answer.</p>
           <div class="cases">
             <div class="case">
               <p class="coach"><span class="speaker">Coach</span> For example: “Hi Sam, could I borrow the van on Friday to move the shelving?”</p>
@@ -86,13 +91,13 @@
             <div class="case">
               <p class="coach"><span class="speaker">Coach</span> Rosa still doesn’t know what you need. What would you like her to say yes to?</p>
               <p class="bubble"><span class="speaker">Learner</span> <mark>Hi Rosa, could I come with you on Thursday’s site visit?</mark></p>
-              <p class="verdict"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span><b>Counts.</b> The words are the learner’s own.</span></p>
+              <p class="verdict"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span><b>Counts.</b> The learner makes a clear request without repeating the coach.</span></p>
             </div>
           </div>
           <p class="fine">If the check can’t run on two consecutive attempts to finish, the coach’s grading stands so you don’t get stuck.</p>
         </details>
         <details id="profile">
-          <summary>How does the coach adapt to me?</summary>
+          <summary><h2>How does the coach adapt to me?</h2></summary>
           <div class="illustrated">
             <div>
               <p><b class="brand">plato</b> keeps a short profile of your goals, strengths, difficulties and learning preferences. The coach reads it before every reply.</p>
@@ -106,8 +111,8 @@
             </figure>
           </div>
         </details>
-        <details id="builder">
-          <summary>How do I build a lesson?</summary>
+        <details id="builder" open>
+          <summary><h2>How do I build a lesson?</h2></summary>
           <div class="illustrated">
             <div>
               <p>Describe what learners should be able to do and what finished work looks like. The lesson builder asks questions to pin down the objectives. You can preview the lesson before you create it.</p>
@@ -124,8 +129,8 @@
           </div>
         </details>
         <div class="actions">
-          <a class="button" href="research.html">Explore the research</a>
-          <a class="button quiet" href="https://plato.courses/waitlist">Join the wait list</a>
+          <a class="button" href="contact.html">Talk to us</a>
+          <a class="button quiet" href="https://plato.courses/waitlist">Apply to AI Leaders</a>
         </div>
       </div>
     </div>
