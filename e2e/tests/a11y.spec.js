@@ -17,6 +17,11 @@ for (const file of sitePages) {
   });
 }
 
+siteTest('public website: a missing page', async ({ page, rootUrl }) => {
+  await page.goto(rootUrl + 'nope');
+  await expectAccessible(page, { label: '404.html' });
+});
+
 test.describe('public pages', () => {
   for (const path of ['/login', '/forgot-password', '/waitlist', '/signup', '/privacy']) {
     test(path, async ({ page }) => {

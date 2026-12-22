@@ -20,13 +20,16 @@ A/AA violations** on any page or dialog, at desktop (1280×800) and mobile
 - `tests/flows.spec.js`: keyboard-only flows. A learner completes a lesson
   (Cmd/Ctrl+Enter to send, Alt+Arrow through messages); the admin skip link;
   long dialogs fit the viewport.
-- `website.js` serves the separate public website (`site/`) under `/about/`.
+- `website.js` serves the separate public website (`site/`) under `/about/`
+  with Cloudflare's headers (`site/_headers`), so a security policy that breaks
+  a page fails here. It also serves it at a domain root, for `404.html`.
   `tests/a11y.spec.js` runs axe on every HTML page at both sizes.
   `tests/site.spec.js` checks the numbered sample lesson, expandable headings,
   reflow at 320 px, zoomed and with large text, the size of the text in the
   screenshots on a phone, line lengths, tap targets, forced colors, keyboard
   focus, navigation, the builder and the highlights without JavaScript, local
-  assets, the name always bold, and the form with and without a simulated
+  assets, what the security policy blocks, the page for a missing address, the
+  name always bold, and the form with and without a simulated
   inbox. Form checks include Back navigation, reloads, edits after a failed
   send, an inbox that never answers, and seeing each question's label and
   error above a phone's keyboard. The suite asks for reduced motion; the

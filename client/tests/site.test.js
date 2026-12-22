@@ -11,7 +11,8 @@ import { MAX_OBJECTIVES, MIN_OBJECTIVES, MINS_PER_EXCHANGE, MAX_PROGRESS } from 
 import { SERVICES, TRACKING } from '../src/lib/transparency.js';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const filenames = readdirSync(new URL('../../site/', import.meta.url)).filter((file) => file.endsWith('.html'));
+// 404.html stands apart: it has to work at any address, so its links start at the domain root.
+const filenames = readdirSync(new URL('../../site/', import.meta.url)).filter((file) => file.endsWith('.html') && file !== '404.html');
 const pages = Object.fromEntries(filenames.map((file) => [file, read(`site/${file}`)]));
 const home = pages['index.html'];
 const lesson = pages['how-it-works.html'];
@@ -182,7 +183,8 @@ describe('navigation between the public pages', () => {
       assert.deepEqual(hrefs(nav), hrefs(header(home)), file);
       assert.equal(plain(nav), plain(header(home)), file);
       const current = nav.match(/<a\b[^>]*aria-current="page"[^>]*>/g) || [];
-      assert.deepEqual(current.flatMap(hrefs), [file], file);
+      // The header doesn't link to the privacy policies.
+      assert.deepEqual(current.flatMap(hrefs), hrefs(nav).includes(file) ? [file] : [], file);
     }
     assert.equal(titles.size, filenames.length);
   });
@@ -211,5 +213,109 @@ describe('navigation between the public pages', () => {
     const files = links.flatMap((href) => href.match(/^https:\/\/github\.com\/1111philo\/plato\/blob\/main\/(.+)$/)?.[1] ?? []);
     assert.ok(files.length > 0);
     for (const file of files) assert.ok(existsSync(new URL(`../../${file}`, import.meta.url)), file);
+  });
+});
+
+describe('the privacy policy', () => {
+  const policy = () => plain(read('site/privacy.html'));
+  const contact = pages['contact.html'];
+  const script = read('site/site.js');
+
+  it('names everything the contact form sends', () => {
+    const disclosed = {
+      message: /your message/, name: /your name/, email: /email address/, organization: /organization/,
+      role: /an educator, an employer, a learner or someone else/, meeting: /ask for a meeting/,
+      times: /days and times/, time_zone: /time zone/,
+    };
+    const fields = [...contact.matchAll(/<(?:input|textarea)\b[^>]*\bname="([^"]+)"/g), ...script.matchAll(/formData\.set\('([^']+)'/g)];
+    assert.deepEqual([...new Set(fields.map(([, name]) => name))].sort(), Object.keys(disclosed).sort());
+    for (const [field, words] of Object.entries(disclosed)) assert.match(policy(), words, field);
+  });
+
+  it('is right that the browser keeps an unsent message, and nothing else', () => {
+    const scripts = script + read('site/motion.js');
+    assert.doesNotMatch(scripts, /localStorage|indexedDB|\.cookie\b/);
+    assert.deepEqual([...scripts.matchAll(/sessionStorage\.setItem\(([^,]+),/g)].map(([, key]) => key), ['DRAFT']);
+    assert.match(policy(), /until you send it or close the tab/);
+  });
+
+  it('is one click from the send button and from every page', () => {
+    assert.match(contact.match(/<form\b.*?<\/form>/s)[0], /href="privacy\.html"/);
+    for (const [file, html] of Object.entries(pages)) assert.ok(hrefs(html.match(/<footer\b.*?<\/footer>/s)[0]).includes('privacy.html'), file);
+  });
+});
+
+describe('the AI Leaders privacy policy', () => {
+  const policy = () => plain(read('site/ai-leaders-privacy.html'));
+
+  it('is linked from this website’s own policy, which doesn’t cover the program', () => {
+    assert.ok(hrefs(read('site/privacy.html')).includes('ai-leaders-privacy.html'));
+  });
+
+  it('says it isn’t in effect for as long as it has gaps', () => {
+    if (policy().includes('[')) assert.match(policy(), /Draft for review\. Not in effect/);
+  });
+
+  it('is right about who can see and do what in plato', () => {
+    const allowed = (permission) => ['admin', 'educator', 'tester', 'learner'].filter((role) => can(role, permission));
+    assert.match(policy(), /Administrators can see everything in plato, including your conversations with the coach\./);
+    assert.match(policy(), /Educators can see your registration answers and progress, but not your conversations\. Testers can see what administrators see, but can’t change anything\./);
+    assert.deepEqual(allowed('impersonation.use'), ['admin', 'tester']);
+    assert.deepEqual(allowed('users.write'), ['admin']);
+    assert.match(policy(), /All three can download a list of participants/);
+    assert.deepEqual(allowed('users.read'), ['admin', 'educator', 'tester']);
+    assert.match(policy(), /Messages in plato\. Only our administrators can send these/);
+    assert.deepEqual(allowed('notifications.write'), ['admin']);
+  });
+
+  it('is right about the AI model, and the log that keeps names', () => {
+    assert.match(policy(), /runs on Claude, a model made by Anthropic, through Amazon Bedrock/);
+    assert.match(SERVICES.model.name, /^Claude /);
+    assert.match(policy(), /log of sign-ins and account changes isn’t deleted on a schedule/);
+    const [table] = read('server/template.yaml').match(/^ {2}AuditLogTable:\n(?: {4}.*\n|\n)+/m);
+    assert.match(table, /audit-log/);
+    assert.doesNotMatch(table, /TimeToLive/);
+  });
+});
+
+describe('hosting on Cloudflare', () => {
+  it('the security policy lets the contact form reach its inbox, with and without JavaScript', () => {
+    const [, policy] = read('site/_headers').match(/^ +Content-Security-Policy: (.+)$/m);
+    const directives = Object.fromEntries(policy.split('; ').map((directive) => {
+      const [name, ...sources] = directive.split(' ');
+      return [name, sources];
+    }));
+    const [, action] = pages['contact.html'].match(/<form [^>]*action="([^"]+)"/);
+    const { protocol, origin } = new URL(action);
+    const inbox = protocol === 'mailto:' ? protocol : origin;
+    assert.ok(directives['form-action'].includes(inbox), `form-action needs ${inbox}`);
+    // site.js sends the answers with fetch once the action is an https address.
+    if (protocol === 'https:') assert.ok(directives['connect-src'].includes(inbox), `connect-src needs ${inbox}`);
+  });
+
+  it('publishes the pages, not the notes and settings beside them', () => {
+    const ignored = read('site/.assetsignore').split('\n');
+    const notes = readdirSync(new URL('../../site/', import.meta.url)).filter((file) => /\.(md|ts)$/.test(file));
+    assert.ok(notes.includes('README.md'));
+    assert.deepEqual(notes.filter((file) => !ignored.includes(file)), []);
+  });
+
+  it('the page for a missing address has the same navigation, from the domain root so it works at any depth', () => {
+    const missing = read('site/404.html');
+    const header = (html) => html.match(/<header\b.*?<\/header>/s)[0];
+    assert.equal(plain(header(missing)), plain(header(home)));
+    const local = [...missing.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]).filter((url) => !/^(#|https:)/.test(url));
+    assert.ok(local.length > 0);
+    for (const url of local) {
+      assert.match(url, /^\/(?!\/)/, url);
+      assert.ok(existsSync(new URL(`../../site${url === '/' ? '/index.html' : url}`, import.meta.url)), url);
+    }
+  });
+
+  it('a change to the website alone doesn’t deploy the app or tag a release of it', () => {
+    for (const workflow of ['trigger-deploy.yml', 'version-bump.yml']) {
+      const ignored = read(`.github/workflows/${workflow}`).match(/^ {4}paths-ignore:\n((?: {6}- .+\n)+)/m)?.[1] ?? '';
+      assert.ok(ignored.includes("- 'site/**'"), workflow);
+    }
   });
 });

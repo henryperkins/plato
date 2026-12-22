@@ -11,6 +11,13 @@ name: Tag version
 on:
   push:
     branches: [main]
+    # The public website has its own deploy (site/README.md), so a push that only
+    # changes it or its tests isn't a release of the app.
+    paths-ignore:
+      - 'site/**'
+      - 'client/tests/site.test.js'
+      - 'e2e/website.js'
+      - 'e2e/tests/site.spec.js'
   workflow_dispatch:
 
 permissions:

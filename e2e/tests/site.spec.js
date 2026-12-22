@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
-import { test, sitePages } from '../website.js';
+import { BRAND_RE } from '../../client/src/lib/brand.js';
+import { test, sitePages, INBOX } from '../website.js';
 import { expectAccessible } from '../helpers.js';
 
-const INBOX = 'https://inbox.example/plato';
 const send = (page) => page.getByRole('button', { name: 'Send message' }).click();
 
 /** The focused element's ring: how wide it is, and how it contrasts with what it's drawn on. */
@@ -164,6 +164,17 @@ test.describe('without JavaScript', () => {
     expect(gap).toBeGreaterThanOrEqual(0);
   });
 
+  test('the form still opens an email under the security policy', async ({ page, siteUrl }) => {
+    const blocked = [];
+    page.on('console', (message) => { if (/Content.Security.Policy/i.test(message.text())) blocked.push(message.text()); });
+    await page.goto(siteUrl + 'contact.html');
+    await fillIn(page);
+    // Don't wait for the page to change: if the policy blocks the form, it never does.
+    await page.getByRole('button', { name: 'Send message' }).click({ noWaitAfter: true });
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(blocked).toEqual([]);
+  });
+
   test('the mobile navigation reaches every page and returns home', async ({ page, siteUrl }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(siteUrl);
@@ -194,6 +205,8 @@ for (const file of sitePages) {
   test(`${file}: loads nothing from anywhere else, and nothing is missing`, async ({ page, siteUrl }) => {
     const elsewhere = [];
     const missing = [];
+    const blocked = [];
+    page.on('console', (message) => { if (/Content.Security.Policy/i.test(message.text())) blocked.push(message.text()); });
     page.on('request', (request) => { if (!request.url().startsWith(siteUrl) && !request.url().startsWith('data:')) elsewhere.push(request.url()); });
     page.on('response', (response) => { if (!response.ok()) missing.push(response.url()); });
     await page.goto(siteUrl + file);
@@ -205,8 +218,38 @@ for (const file of sitePages) {
     await page.waitForLoadState('networkidle');
     expect(elsewhere).toEqual([]);
     expect(missing).toEqual([]);
+    expect(blocked).toEqual([]);
   });
 }
+
+test('the security policy blocks scripts and requests the site didn’t ship with', async ({ page, siteUrl }) => {
+  await page.goto(siteUrl);
+  const blocked = await page.evaluate(async (elsewhere) => {
+    const directives = [];
+    document.addEventListener('securitypolicyviolation', (event) => directives.push(event.effectiveDirective));
+    const run = (setUp) => { const script = document.createElement('script'); setUp(script); document.body.append(script); };
+    run((script) => { script.textContent = 'window.injected = true'; });
+    run((script) => { script.src = `${elsewhere}/tracker.js`; });
+    await fetch(elsewhere).catch(() => {});
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    return { directives: directives.sort(), injected: window.injected === true };
+  }, 'https://elsewhere.example');
+  expect(blocked).toEqual({ directives: ['connect-src', 'script-src-elem', 'script-src-elem'], injected: false });
+});
+
+test('a missing page says so at any address, and leads back to the site', async ({ page, rootUrl }) => {
+  for (const address of ['nope', 'lessons/deeper/nope']) {
+    const response = await page.goto(rootUrl + address);
+    expect(response.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('We can’t find that page');
+    await page.evaluate(() => document.fonts.ready);
+    // Its styles and logo load from any depth.
+    await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(71, 13, 153)');
+    expect(await page.getByRole('img', { name: 'plato' }).evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+    await page.getByRole('main').getByRole('link', { name: 'Go to the homepage' }).click();
+    await expect(page).toHaveURL(rootUrl);
+  }
+});
 
 // A link from the homepage selects a role, which turns that choice white.
 for (const address of [...sitePages, 'contact.html?role=educator']) {
@@ -272,7 +315,7 @@ test('the homepage buttons keep their arrow and share a row on the smallest phon
 });
 
 test('the lines that close a list start where its text starts', async ({ page, siteUrl }) => {
-  for (const file of ['research.html', 'open-source.html']) {
+  for (const file of ['research.html', 'open-source.html', 'privacy.html']) {
     for (const width of [390, 768, 1024, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(siteUrl + file);
@@ -624,19 +667,21 @@ test('the name is always bold, lowercase, and bolder than the words around it', 
   let total = 0;
   for (const file of sitePages) {
     await page.goto(siteUrl + file);
-    const result = await page.evaluate(() => {
+    // The app's own rule for what is the name, and what is an address like plato.courses.
+    const result = await page.evaluate((pattern) => {
+      const name = new RegExp(pattern, 'iu');
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       const out = { total: 0, wrong: [] };
       while (walker.nextNode()) {
         const { textContent, parentElement } = walker.currentNode;
-        if (!/\bplato\b/i.test(textContent) || parentElement.closest('script')) continue;
+        if (!name.test(textContent) || parentElement.closest('script')) continue;
         out.total += 1;
         const weight = (el) => Number(getComputedStyle(el).fontWeight);
         const ok = textContent === 'plato' && weight(parentElement) >= 700 && weight(parentElement) > weight(parentElement.parentElement);
         if (!ok) out.wrong.push(parentElement.parentElement.textContent.trim().slice(0, 80));
       }
       return out;
-    });
+    }, BRAND_RE.source);
     expect(result.wrong, file).toEqual([]);
     total += result.total;
   }
