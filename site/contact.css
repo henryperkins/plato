@@ -1,0 +1,230 @@
+/* Contact form feedback from transitions.dev. Native inputs keep their keyboard
+   behavior and supply :checked even if the browser restores a previous visit. */
+:root {
+  --check-box: 150ms;
+  --check-draw: 350ms;
+  --check-delay: 0ms;
+  --check-uncheck: 150ms;
+  --check-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --resize-dur: 300ms;
+  --resize-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --radio-fill-dur: 80ms;
+  --radio-in-dur: 180ms;
+  --radio-in-delay: 0ms;
+  --radio-out-dur: 80ms;
+  --radio-dot: 8px;
+  --radio-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --radio-fill-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shake-distance: 4px;
+  --shake-overshoot: 2px;
+  --shake-dur-a: 80ms;
+  --shake-dur-b: 60ms;
+  --shake-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --revert-dur: 280ms;
+  --loading-btn-swap: 200ms;
+  --loading-btn-blur: 2px;
+  --loading-btn-scale-from: 0.6;
+  --loading-btn-spin: 700ms;
+  --loading-btn-delay: 300ms;
+  --loading-btn-min: 500ms;
+  --loading-btn-hold: 1100ms;
+  --loading-btn-ease: ease-in-out;
+  --panel-open-dur: 400ms;
+  --panel-close-dur: 350ms;
+  --panel-translate-y: 16px;
+  --panel-blur: 2px;
+  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --copy-dur: 300ms;
+  --copy-scale: 0.25;
+  --copy-blur: 4px;
+  --copy-revert: 1500ms;
+  --copy-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-check, .t-radio-circle { display: inline-grid; place-items: center; flex: none; }
+.t-check > *, .t-radio-circle > * { grid-area: 1 / 1; }
+.t-check { --check-len: 20; border-radius: 0.3rem; }
+.t-check:has(:checked) { background: #fff; }
+.t-check svg {
+  pointer-events: none; width: 1.375rem; height: 1.375rem;
+  fill: none; stroke: var(--purple); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round;
+}
+.t-check svg path { stroke-dasharray: var(--check-len); stroke-dashoffset: var(--check-len); }
+.t-check:has(:checked) svg path { stroke-dashoffset: 0; }
+.t-radio-circle { border-radius: 50%; }
+.t-radio-dot { pointer-events: none; width: var(--radio-dot); height: var(--radio-dot); background: #fff; border-radius: 50%; scale: 0; }
+.t-radio:has(:checked) .t-radio-circle { background: var(--purple); }
+.t-radio:has(:checked) .t-radio-dot { scale: 1; }
+
+@media (forced-colors: active) {
+  .t-check svg, .t-radio-dot { display: none; }
+}
+
+/* Keep the gap inside the part that folds. Without JS the times are always available. */
+#when { overflow-y: clip; interpolate-size: allow-keywords; }
+#when[inert] { height: 0; }
+#when[inert] .field { visibility: hidden; }
+#when .field { padding-bottom: 0.375rem; } /* room for the focus ring when the time zone hint is empty */
+#when label { display: block; padding-top: 1.5rem; }
+
+.contact-form .button svg { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.t-loading-btn { position: relative; }
+.t-loading-btn-icon { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; }
+.t-loading-btn[data-state="done"] .t-loading-btn-label { opacity: 0; }
+.t-loading-btn[data-state="done"] .t-loading-btn-done { opacity: 1; }
+
+/* The live status already says “Copied”. Swap the icons inside the existing button. */
+.t-copy-btn { position: relative; width: 1.25rem; height: 1.25rem; }
+.t-copy-btn svg { position: absolute; top: 50%; left: 50%; transform-origin: center; }
+.t-copy-icon,
+.t-copy[data-state="copied"] .t-copy-check {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  filter: blur(0);
+}
+.t-copy-check,
+.t-copy[data-state="copied"] .t-copy-icon {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(var(--copy-scale));
+  filter: blur(var(--copy-blur));
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .t-check {
+    transition:
+      background var(--check-box) var(--check-ease),
+      box-shadow var(--check-box) var(--check-ease);
+  }
+  .t-check svg path {
+    transition: stroke-dashoffset var(--check-uncheck) var(--check-ease);
+  }
+  .t-check:has(:checked) svg path {
+    transition: stroke-dashoffset var(--check-draw) var(--check-ease) var(--check-delay);
+  }
+  .t-radio-circle {
+    transition: background-color var(--radio-fill-dur) var(--radio-fill-ease);
+  }
+  .t-radio-dot { transition: scale var(--radio-out-dur) ease-out; }
+  .t-radio:has(:checked) .t-radio-dot {
+    transition: scale var(--radio-in-dur) var(--radio-ease) var(--radio-in-delay);
+  }
+
+  .t-resize {
+    transition: height var(--resize-dur) var(--resize-ease);
+    will-change: height;
+  }
+  /* Make the input available to Tab immediately on open. Only delay hiding it. */
+  .t-resize[inert] .field { transition: visibility 0s linear var(--resize-dur); }
+  /* Use a single flexible row where height cannot transition to auto. */
+  @supports not (interpolate-size: allow-keywords) {
+    #when { display: grid; grid-template-rows: 1fr; }
+    #when[inert] { height: auto; grid-template-rows: 0fr; }
+    #when .field { min-height: 0; }
+    #when.t-resize { transition-property: grid-template-rows; }
+  }
+
+  .t-input {
+    transition: border-color 150ms ease-out;
+  }
+  .t-input.is-error {
+    transition: border-color var(--revert-dur, 280ms) ease-out;
+  }
+
+  .t-error-msg {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .t-input-wrap.is-error .t-error-msg {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--revert-dur, 280ms) ease-out;
+  }
+
+  @starting-style {
+    .t-input-wrap.is-error .t-error-msg { opacity: 0; }
+  }
+  .t-input.is-shaking {
+    will-change: transform;
+    animation: t-input-shake calc(
+        var(--shake-dur-a) * 2 + var(--shake-dur-b) * 2
+      ) linear;
+  }
+  @keyframes t-input-shake {
+    0%      { transform: translateX(0);                                 animation-timing-function: var(--shake-ease); }
+    28.57%  { transform: translateX(var(--shake-distance));             animation-timing-function: var(--shake-ease); }
+    57.14%  { transform: translateX(calc(var(--shake-distance) * -1)); animation-timing-function: var(--shake-ease); }
+    78.57%  { transform: translateX(var(--shake-overshoot));            animation-timing-function: var(--shake-ease); }
+    100%    { transform: translateX(0); }
+  }
+
+  .t-loading-btn-label,
+  .t-loading-btn-icon {
+    transition:
+      opacity var(--loading-btn-swap) var(--loading-btn-ease),
+      scale var(--loading-btn-swap) var(--loading-btn-ease),
+      filter var(--loading-btn-swap) var(--loading-btn-ease);
+  }
+  .t-loading-btn-icon {
+    scale: var(--loading-btn-scale-from);
+    filter: blur(var(--loading-btn-blur));
+  }
+  .t-loading-btn[data-state="loading"] .t-loading-btn-label,
+  .t-loading-btn[data-state="done"] .t-loading-btn-label {
+    opacity: 0;
+    scale: var(--loading-btn-scale-from);
+    filter: blur(var(--loading-btn-blur));
+  }
+  .t-loading-btn[data-state="loading"] .t-loading-btn-spin,
+  .t-loading-btn[data-state="done"] .t-loading-btn-done {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+  }
+  .t-loading-btn[aria-busy="true"] { cursor: progress; }
+  .t-loading-btn[data-state="loading"] .t-loading-btn-spin svg { animation: t-loading-btn-spin var(--loading-btn-spin) linear infinite; }
+  @keyframes t-loading-btn-spin { to { rotate: 360deg; } }
+
+  .t-panel-slide {
+    transform: translateY(var(--panel-translate-y));
+    opacity: 0;
+    filter: blur(var(--panel-blur));
+    pointer-events: none;
+    transition:
+      transform var(--panel-close-dur) var(--panel-ease),
+      opacity   var(--panel-close-dur) var(--panel-ease),
+      filter    var(--panel-close-dur) var(--panel-ease);
+    will-change: transform, opacity, filter;
+  }
+  .t-panel-slide[data-open="true"] {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+    pointer-events: auto;
+    transition:
+      transform var(--panel-open-dur) var(--panel-ease),
+      opacity   var(--panel-open-dur) var(--panel-ease),
+      filter    var(--panel-open-dur) var(--panel-ease);
+  }
+  @starting-style {
+    .t-panel-slide[data-open="true"] {
+      transform: translateY(var(--panel-translate-y));
+      opacity: 0;
+      filter: blur(var(--panel-blur));
+    }
+  }
+  .t-copy-btn svg {
+    transition:
+      opacity var(--copy-dur) var(--copy-ease),
+      transform var(--copy-dur) var(--copy-ease),
+      filter var(--copy-dur) var(--copy-ease);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Also stop any transitions in progress when the preference changes. */
+  .contact-form * { transition: none !important; }
+  .t-panel-slide[inert] { display: none; }
+  .t-input { animation: none !important; transform: none !important; }
+  .t-loading-btn-label, .t-loading-btn-icon { scale: none !important; filter: none !important; }
+  .t-copy-btn svg { transform: translate(-50%, -50%) !important; filter: none !important; }
+}

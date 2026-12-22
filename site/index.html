@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="assets/icon-128.png">
   <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <script src="highlighter.js" defer></script>
+  <script src="motion.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -30,7 +30,7 @@
       </div>
       <div class="account">
         <a href="https://plato.courses/login">Sign in</a>
-        <a class="button small" href="contact.html">Talk to us</a>
+        <a class="button t-press small" href="contact.html">Talk to us</a>
       </div>
     </nav>
   </header>
@@ -40,10 +40,14 @@
       <div class="wrap hero">
         <div class="pitch">
           <h1 id="title">Learn by talking it through.</h1>
-          <p class="lead">With <b class="brand">plato</b>, you practice one skill at a time. Your AI coach adapts its pace and explanations to what you already know. Plan on about half an hour per lesson.</p>
+          <p class="lead">With <b class="brand">plato</b>, you practice one skill at a time. Your AI coach adapts its pace and explanations to what you already know. Plan on about half an hour per lesson. Educators and employers can build their own.</p>
           <p class="actions">
-            <a class="button" href="how-it-works.html">See a lesson <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-            <a class="button quiet" href="contact.html">Talk to us</a>
+            <a class="button t-press t-learn" href="how-it-works.html">See a lesson <svg class="t-learn-chevron" aria-hidden="true" viewBox="0 0 16 16"><g transform="translate(3 0)">
+                <path class="arrow-stem" d="M-1 8H10"/>
+                <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
+                <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
+              </g></svg></a>
+            <a class="button t-press quiet" href="contact.html">Talk to us</a>
           </p>
         </div>
 
@@ -54,15 +58,30 @@
             <ol class="said" aria-labelledby="learner">
               <li style="--i:0">
                 <p class="words"><mark>Hi Rosa, could I come with you on Thursday’s site visit?</mark></p>
-                <p class="shows"><svg aria-hidden="true"><use href="#tick"/></svg><span><span class="sr-only">Objective met: </span>A clear request in the first line</span></p>
+                <p class="shows">
+                  <span class="t-success-check" data-state="in" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/><path d="M6.8 12.6l3.4 3.4 7-7.4"/></svg>
+                  </span>
+                  <span><span class="sr-only">Objective met: </span>A clear request in the first line</span>
+                </p>
               </li>
               <li style="--i:1">
                 <p class="words"><mark>I lead my first one next week and want to see how you run the safety talk.</mark></p>
-                <p class="shows"><svg aria-hidden="true"><use href="#tick"/></svg><span><span class="sr-only">Objective met: </span>A reason that matters to Rosa</span></p>
+                <p class="shows">
+                  <span class="t-success-check" data-state="in" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/><path d="M6.8 12.6l3.4 3.4 7-7.4"/></svg>
+                  </span>
+                  <span><span class="sr-only">Objective met: </span>A reason that matters to Rosa</span>
+                </p>
               </li>
               <li style="--i:2">
                 <p class="words"><mark>Could I meet you at the gate at 8?</mark></p>
-                <p class="shows"><svg aria-hidden="true"><use href="#tick"/></svg><span><span class="sr-only">Objective met: </span>A question that’s easy to answer</span></p>
+                <p class="shows">
+                  <span class="t-success-check" data-state="in" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/><path d="M6.8 12.6l3.4 3.4 7-7.4"/></svg>
+                  </span>
+                  <span><span class="sr-only">Objective met: </span>A question that’s easy to answer</span>
+                </p>
               </li>
             </ol>
           </div>
@@ -76,17 +95,29 @@
         <div>
           <h2>Educators</h2>
           <p>Tell the <a href="how-it-works.html#builder">lesson builder</a> what your learners should be able to do. Preview the lesson, invite your class and follow their progress.</p>
-          <a class="next" href="contact.html?role=educator">Talk to us about <span>teaching <svg aria-hidden="true"><use href="#arrow"/></svg></span></a>
+          <a class="next t-learn" href="contact.html?role=educator">Talk to us about <span>teaching <svg class="t-learn-chevron" aria-hidden="true" viewBox="0 0 16 16"><g transform="translate(3 0)">
+              <path class="arrow-stem" d="M-1 8H10"/>
+              <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
+              <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
+            </g></svg></span></a>
         </div>
         <div>
           <h2>Employers</h2>
           <p>Turn a task like writing a handover note or giving a safety talk into a lesson your team can practice on the job.</p>
-          <a class="next" href="contact.html?role=employer">Talk to us about your <span>team <svg aria-hidden="true"><use href="#arrow"/></svg></span></a>
+          <a class="next t-learn" href="contact.html?role=employer">Talk to us about your <span>team <svg class="t-learn-chevron" aria-hidden="true" viewBox="0 0 16 16"><g transform="translate(3 0)">
+              <path class="arrow-stem" d="M-1 8H10"/>
+              <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
+              <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
+            </g></svg></span></a>
         </div>
         <div>
           <h2>Learners</h2>
           <p>Practice on a phone or computer. To join the AI Leaders wait list, you’ll need to share details including your phone number, employment status and learning goals.</p>
-          <a class="next" href="https://ai-leaders.org/#apply">Apply to <span>AI Leaders <svg aria-hidden="true"><use href="#arrow"/></svg></span></a>
+          <a class="next t-learn" href="https://ai-leaders.org/#apply">Apply to <span>AI Leaders <svg class="t-learn-chevron" aria-hidden="true" viewBox="0 0 16 16"><g transform="translate(3 0)">
+              <path class="arrow-stem" d="M-1 8H10"/>
+              <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
+              <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
+            </g></svg></span></a>
         </div>
       </div>
     </section>
@@ -101,7 +132,11 @@
           <figcaption>Blake Bertuccelli-Booth, co-founder of 11:11 Philosopher’s Group</figcaption>
         </figure>
         <p>The question came from building AI Leaders, a course on a subject that changes every week. “Most online courses work like textbooks,” Blake wrote. “You write the content, you publish it, and it sits there aging.”</p>
-        <a class="next" href="https://philosophers.group/plato-agentic-classroom/">Read Blake’s <span>post <svg aria-hidden="true"><use href="#arrow"/></svg></span></a>
+        <a class="next t-learn" href="https://philosophers.group/plato-agentic-classroom/">Read Blake’s <span>post <svg class="t-learn-chevron" aria-hidden="true" viewBox="0 0 16 16"><g transform="translate(3 0)">
+            <path class="arrow-stem" d="M-1 8H10"/>
+            <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
+            <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
+          </g></svg></span></a>
       </div>
     </section>
 
@@ -123,10 +158,5 @@
       </nav>
     </div>
   </footer>
-
-  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-    <symbol id="tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="currentColor"/><path d="M6.8 12.6l3.4 3.4 7-7.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  </svg>
 </body>
 </html>

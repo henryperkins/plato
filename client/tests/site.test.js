@@ -148,6 +148,7 @@ describe('navigation between the public pages', () => {
   it('the homepage offers contact, and people apply to AI Leaders on its own site', () => {
     const pitch = home.match(/<div class="pitch">(.*?)<\/div>/s)[1];
     assert.match(plain(pitch), /coach adapts/);
+    assert.match(plain(pitch), /Educators and employers/);
     assert.match(pitch, /href="contact\.html">Talk to us</);
     assert.doesNotMatch(pitch, /Apply to/);
     for (const html of [home, lesson]) {

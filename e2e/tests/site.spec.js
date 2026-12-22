@@ -85,11 +85,11 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 800 }], ['pho
   });
 }
 
-// On a phone each note follows the screen it explains. On a desktop all four
-// follow one screen. Both ways, the numbers on the screens match the notes.
+// On a phone or an upright tablet each note goes with the screen it explains. On a
+// desktop all four follow one screen. Both ways, the numbers on the screens match the notes.
 const phoneOrder = ['screen 1', 'note 1', 'screen 2', 'screen 3', 'note 2', 'note 3', 'screen 4', 'note 4'];
 const desktopOrder = ['screen 1', 'screen 2', 'screen 3', 'screen 4', 'note 1', 'note 2', 'note 3', 'note 4'];
-for (const [width, order] of [[390, phoneOrder], [700, phoneOrder], [768, desktopOrder], [1280, desktopOrder]]) {
+for (const [width, order] of [[390, phoneOrder], [768, phoneOrder], [991, phoneOrder], [992, desktopOrder], [1280, desktopOrder]]) {
   test(`the sample lesson's numbers read in order at ${width} px`, async ({ page, siteUrl }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(siteUrl + 'how-it-works.html');
@@ -103,6 +103,23 @@ for (const [width, order] of [[390, phoneOrder], [700, phoneOrder], [768, deskto
     expect(numbers).toEqual(order);
   });
 }
+
+test('text in the screens is big enough to read on a phone, upright or sideways', async ({ page, siteUrl }) => {
+  // How wide each screen was in the app. Its smallest running text was 14 px there.
+  const widths = { 'lesson-phone': 390, 'revision-phone': 390, 'overview-phone': 390, 'profile-phone': 370, 'editor-phone': 382 };
+  await page.goto(siteUrl + 'how-it-works.html');
+  await page.locator('details').evaluateAll((panels) => panels.forEach((panel) => { panel.open = true; }));
+  await page.locator('main img').evaluateAll((all) => all.forEach((img) => { img.loading = 'eager'; }));
+  for (const width of [360, 390, 440, 568, 667, 780, 844, 956]) {
+    await page.setViewportSize({ width, height: 800 });
+    const screens = await page.locator('main img:visible').evaluateAll((all) => Promise.all(all.map(async (img) => {
+      await img.decode();
+      return [img.currentSrc.match(/([\w-]+)\.webp$/)[1], img.getBoundingClientRect().width];
+    })));
+    expect(screens.map(([name]) => name), `at ${width}`).toEqual(Object.keys(widths));
+    for (const [name, shown] of screens) expect(14 * shown / widths[name], `${name} at ${width}`).toBeGreaterThanOrEqual(11);
+  }
+});
 
 test('pointing at a note picks out its number on the screen', async ({ page, siteUrl }) => {
   await page.goto(siteUrl + 'how-it-works.html');
@@ -122,6 +139,27 @@ test.describe('without JavaScript', () => {
     await page.getByRole('link', { name: /lesson builder/i }).click();
     await expect(page).toHaveURL(siteUrl + 'how-it-works.html#builder');
     await expect(page.locator('#builder img')).toBeInViewport();
+    const builder = page.locator('#builder summary');
+    await expect(builder.locator('[data-icon="b"]')).toHaveCSS('opacity', '1');
+    await builder.press('Space');
+    await expect(builder.locator('[data-icon="b"]')).toHaveCSS('opacity', '0');
+    await expect(builder.locator('[data-icon="a"]')).toHaveCSS('opacity', '1');
+    await builder.press('Enter');
+    await expect(page.locator('#builder img')).toBeVisible();
+  });
+
+  test('the time field keeps its focus ring visible without JavaScript', async ({ page, siteUrl }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(siteUrl + 'contact.html');
+    const times = page.getByLabel('Days and times that suit you');
+    await times.focus();
+    const gap = await times.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      const ring = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+      return el.closest('#when').getBoundingClientRect().bottom - (box.bottom + ring);
+    });
+    expect(gap).toBeGreaterThanOrEqual(0);
   });
 
   test('the mobile navigation reaches every page and returns home', async ({ page, siteUrl }) => {
@@ -138,13 +176,18 @@ test.describe('without JavaScript', () => {
 });
 
 for (const file of sitePages) {
-  test(`${file}: reflows at 320 px, including expanded content`, async ({ page, siteUrl }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto(siteUrl + file);
-    await page.locator('details').evaluateAll((panels) => panels.forEach((panel) => { panel.open = true; }));
-    await page.evaluate(() => document.fonts.ready);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
-  });
+  // Zoom and large text leave less room than the smallest phone does.
+  for (const [where, width, textSize] of [['at 320 px', 320, '100%'], ['on a phone zoomed to 200%', 195, '100%'], ['on a phone with text at 200%', 390, '200%']]) {
+    test(`${file}: fits ${where}, including expanded content`, async ({ page, siteUrl }) => {
+      await page.setViewportSize({ width, height: 640 });
+      await page.goto(siteUrl + file);
+      await page.addStyleTag({ content: `html { font-size: ${textSize}; }` });
+      await page.locator('details').evaluateAll((panels) => panels.forEach((panel) => { panel.open = true; }));
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+      expect((await page.locator('.logo img').boundingBox()).width).toBeGreaterThanOrEqual(80);
+    });
+  }
 
   test(`${file}: loads nothing from anywhere else, and nothing is missing`, async ({ page, siteUrl }) => {
     const elsewhere = [];
@@ -291,11 +334,19 @@ test.describe('the highlighter', () => {
   const homepage = (page) => page.locator('.said');
   const answer = (page) => page.locator('#quote .case').filter({ has: page.locator('mark') });
   const openAnswer = (page) => page.locator('#quote summary').press('Enter');
-  /** The state of each highlight and tick that hasn't finished playing. */
-  const unfinished = (sample) => sample.evaluate((el) => el.getAnimations({ subtree: true }).map((part) => part.playState));
+  /** The highlight and stroke for each objective. Drawn strokes keep their final frame. */
+  const unfinished = (sample) => sample.evaluate((el) => el.getAnimations({ subtree: true })
+    .filter((part) => part.playState !== 'finished' && part.effect.target.matches('mark, path'))
+    .map((part) => part.playState));
   /** Whether every highlight is full and every tick shows. */
-  const marked = (sample) => sample.evaluate((el) => [...el.querySelectorAll('mark')].every((mark) => getComputedStyle(mark).backgroundSize === '100% 100%')
-    && [...el.querySelectorAll('svg')].every((tick) => getComputedStyle(tick).opacity === '1'));
+  const marked = (sample) => sample.evaluate((el) => {
+    const marks = [...el.querySelectorAll('mark')];
+    const checks = [...el.querySelectorAll('.t-success-check')];
+    return checks.length === marks.length
+      && marks.every((mark) => getComputedStyle(mark).backgroundSize === '100% 100%')
+      && checks.every((check) => getComputedStyle(check).opacity === '1'
+        && parseFloat(getComputedStyle(check.querySelector('path')).strokeDashoffset) === 0);
+  });
 
   test.describe('with motion', () => {
     // The rest of the suite asks for reduced motion.
@@ -308,6 +359,72 @@ test.describe('the highlighter', () => {
       await page.mouse.wheel(0, 400);
       await expect.poll(() => unfinished(homepage(page))).toEqual([]);
       expect(await marked(homepage(page))).toBe(true);
+    });
+
+    test('each line waits until all of it is on the screen, from above or below', async ({ page, siteUrl }) => {
+      const lines = homepage(page).locator('li');
+      const waiting = () => lines.evaluateAll((all) => all.map((line) => line.getAnimations({ subtree: true }).some((part) => part.playState === 'paused')));
+      /** Leaves this much of a line past the top or bottom of the screen. */
+      const leaveOut = (line, edge, amount) => lines.nth(line).evaluate(async (el, [at, px]) => {
+        const box = el.getBoundingClientRect();
+        scrollBy({ top: at === 'bottom' ? box.bottom - innerHeight - px : box.top + px, behavior: 'instant' });
+        // Give the page two frames to start anything it was going to start.
+        for (let frame = 0; frame < 2; frame += 1) await new Promise(requestAnimationFrame);
+      }, [edge, amount]);
+      // About what's left of a small phone's screen under its address bar.
+      await page.setViewportSize({ width: 390, height: 420 });
+      await page.goto(siteUrl);
+      for (const [line, after] of [[0, [false, true, true]], [1, [false, false, true]], [2, [false, false, false]]]) {
+        const before = await waiting();
+        await leaveOut(line, 'bottom', 6);
+        expect(await waiting()).toEqual(before);
+        await leaveOut(line, 'bottom', -1);
+        await expect.poll(waiting).toEqual(after);
+      }
+      // Someone who comes back to the end of the page meets the last line first.
+      await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+      await page.reload();
+      await leaveOut(2, 'top', 6);
+      expect(await waiting()).toEqual([true, true, true]);
+      await leaveOut(2, 'top', -1);
+      await expect.poll(waiting).toEqual([true, true, false]);
+    });
+
+    test('a line that fills the screen still gets its highlight', async ({ page, siteUrl }) => {
+      await page.setViewportSize({ width: 390, height: 80 });
+      await page.goto(siteUrl);
+      for (const tick of await homepage(page).locator('.shows').all()) {
+        await tick.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+        await expect.poll(() => tick.evaluate((el) => el.parentElement.classList.contains('waiting'))).toBe(false);
+      }
+      await expect.poll(() => marked(homepage(page))).toBe(true);
+    });
+
+    test('each check draws in sequence as its own sentence is highlighted', async ({ page, siteUrl }) => {
+      await page.setViewportSize({ width: 375, height: 667 });
+      await page.goto(siteUrl);
+      const steps = await homepage(page).locator('li').evaluateAll((items) => items.map((item) => {
+        const path = item.querySelector('.t-success-check path');
+        const [draw] = path.getAnimations();
+        const { delay, duration } = draw.effect.getTiming();
+        const [highlight] = item.querySelector('mark').getAnimations();
+        const start = highlight.effect.getTiming().delay;
+        const offset = () => parseFloat(getComputedStyle(path).strokeDashoffset);
+        const before = offset();
+        // Inspect the paused stroke without relying on real-time frame sampling.
+        draw.currentTime = delay + duration / 4;
+        return { start, delay, before, during: offset(), length: Math.ceil(path.getTotalLength()) };
+      }));
+      expect(steps).toHaveLength(3);
+      let previous = 0;
+      for (const { start, delay, before, during, length } of steps) {
+        expect(delay).toBeGreaterThan(previous);
+        expect(delay - start).toBeCloseTo(480);
+        expect(before).toBe(length);
+        expect(during).toBeGreaterThan(0);
+        expect(during).toBeLessThan(before);
+        previous = delay;
+      }
     });
 
     test('waits inside an answer too', async ({ page, siteUrl }) => {
@@ -323,6 +440,8 @@ test.describe('the highlighter', () => {
     test('plays without scrolling when the sample is already on the screen', async ({ page, siteUrl }) => {
       await page.goto(siteUrl);
       await expect.poll(async () => (await unfinished(homepage(page))).includes('running')).toBe(true);
+      // Lines that arrive together still go one after another.
+      expect(await homepage(page).locator('li').evaluateAll((all) => all.map((line) => line.style.getPropertyValue('--wait')))).toEqual(['0ms', '450ms', '900ms']);
       await expect.poll(() => unfinished(homepage(page))).toEqual([]);
     });
 
@@ -359,6 +478,18 @@ test.describe('the highlighter', () => {
   });
 });
 
+test('an answer already open in the page does not animate in on load', async ({ page, siteUrl }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    addEventListener('transitionrun', (event) => {
+      if (event.target.closest?.('#builder')) document.documentElement.dataset.builderMoved = 'yes';
+    });
+  });
+  await page.goto(siteUrl + 'how-it-works.html');
+  await expect(page.locator('#builder img')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.dataset.builderMoved ?? null)).toBeNull();
+});
+
 // The rest of the motion is feedback. Everything works the same without it.
 for (const motion of ['no-preference', 'reduce']) {
   const moves = motion === 'no-preference';
@@ -368,20 +499,32 @@ for (const motion of ['no-preference', 'reduce']) {
     test(`a question opens and closes completely, ${moves ? 'easing between the two' : 'at once'}`, async ({ page, siteUrl }) => {
       await page.goto(siteUrl + 'how-it-works.html');
       const question = page.locator('#quote');
+      const summary = question.locator('summary');
       const height = () => question.evaluate((el) => el.offsetHeight);
       const showsEverything = () => question.evaluate((el) => {
         const bottom = (part) => part.getBoundingClientRect().bottom;
-        return getComputedStyle(el, '::details-content').opacity === '1' && bottom(el) > bottom(el.lastElementChild);
+        const answer = el.lastElementChild;
+        return getComputedStyle(answer).opacity === '1' && bottom(el) > bottom(answer.lastElementChild);
       });
-      await question.evaluate((el) => el.addEventListener('transitionrun', () => { el.dataset.eased = 'yes'; }));
+      // Check each moving part. A chevron alone used to pass even if the answer jumped.
+      await question.evaluate((el) => el.addEventListener('transitionrun', ({ target, propertyName }) => {
+        if (propertyName === 'transform') target.dataset.moved = 'yes';
+      }));
+      const moving = question.locator('.t-dropdown[data-moved], .t-icon[data-moved]');
       const closed = await height();
-      await question.locator('summary').press('Enter');
+      await summary.press('Enter');
       await expect(question.locator('.fine')).toBeVisible();
       await expect.poll(showsEverything).toBe(true);
-      await question.locator('summary').press('Enter');
+      await expect(summary.locator('[data-icon="b"]')).toHaveCSS('opacity', '1');
+      await expect(moving).toHaveCount(moves ? 3 : 0);
+      await moving.evaluateAll((parts) => parts.forEach((part) => { delete part.dataset.moved; }));
+      await summary.press('Enter');
+      await page.keyboard.press('Tab');
+      await expect(page.locator('#profile summary')).toBeFocused();
       await expect(question.locator('.fine')).toBeHidden();
       await expect.poll(height).toBe(closed);
-      expect(await question.getAttribute('data-eased')).toBe(moves ? 'yes' : null);
+      await expect(summary.locator('[data-icon="a"]')).toHaveCSS('opacity', '1');
+      await expect(moving).toHaveCount(moves ? 3 : 0);
     });
 
     test(`one page ${moves ? 'fades into' : 'replaces'} the next`, async ({ page, siteUrl }) => {
@@ -401,6 +544,49 @@ for (const motion of ['no-preference', 'reduce']) {
       await button.hover();
       await page.mouse.down();
       await expect.poll(async () => (await width()) < resting).toBe(moves);
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+      await expect.poll(width).toBe(resting);
+    });
+
+    test(`the link arrow ${moves ? 'opens on hover' : 'stays still'} without shifting the link`, async ({ page, siteUrl }) => {
+      await page.goto(siteUrl);
+      await page.evaluate(() => document.fonts.ready);
+      const link = page.getByRole('link', { name: 'Talk to us about teaching' });
+      const icon = link.locator('svg');
+      const before = await icon.boundingBox();
+      const width = (await link.boundingBox()).width;
+      await link.hover();
+      await expect.poll(async () => (await icon.boundingBox()).x - before.x).toBe(moves ? 2 : 0);
+      expect((await link.boundingBox()).width).toBe(width);
+      await page.mouse.move(0, 0);
+      await expect.poll(async () => (await icon.boundingBox()).x).toBe(before.x);
+    });
+
+    test(`meeting times, role selection and validation respond ${moves ? 'with motion' : 'immediately'}`, async ({ page, siteUrl }) => {
+      await page.goto(siteUrl + 'contact.html');
+      await page.locator('form').evaluate((form) => {
+        form.addEventListener('transitionrun', ({ target, propertyName }) => {
+          if (['height', 'grid-template-rows', 'stroke-dashoffset', 'scale'].includes(propertyName)) target.dataset.moved = 'yes';
+        });
+        form.addEventListener('animationstart', ({ target }) => { target.dataset.shook = 'yes'; });
+      });
+      const meeting = page.getByLabel('I’d like a meeting');
+      await meeting.press('Space');
+      await page.keyboard.press('Tab');
+      await expect(page.locator('#times')).toBeFocused();
+      await expect(page.locator('.t-check path')).toHaveCSS('stroke-dashoffset', '0px');
+      await meeting.press('Space');
+      await page.keyboard.press('Tab');
+      await expect(page.getByLabel('an educator')).toBeFocused();
+      await page.keyboard.press('ArrowRight');
+      await expect(page.getByLabel('an employer')).toBeChecked();
+      await expect(page.locator('#times')).toBeHidden();
+      await send(page);
+      await expect(page.locator('#message')).toBeFocused();
+      await expect(page.locator('#message-error')).toHaveCSS('opacity', '1');
+      await expect(page.locator('#when[data-moved], .t-check path[data-moved], .t-radio-dot[data-moved]')).toHaveCount(moves ? 3 : 0);
+      await expect(page.locator('form [data-shook]')).toHaveCount(moves ? 1 : 0);
     });
   });
 }
@@ -414,7 +600,7 @@ test('forced colors keep the white logo, highlighted words and ticks visible', a
       return [
         ['logo', 'rgb(255, 255, 255)', style('.logo img').backgroundColor],
         ['sample', style('.said mark').color, style('.said mark').backgroundColor],
-        ['tick', style('#tick path').stroke, style('.shows').color],
+        ['tick', style('.shows path').stroke, style('.shows circle').fill],
       ];
     });
     for (const [part, foreground, background] of pairs) {
@@ -474,7 +660,86 @@ test('the employer link sets the role, and validation goes to the first missing 
 });
 
 test.describe('the form', () => {
+  const question = (page) => page.getByLabel('What would you like to use plato for?');
+  const status = (page) => page.locator('.contact-form').getByRole('status');
+  const connect = (page) => page.locator('.contact-form').evaluate((form, inbox) => { form.setAttribute('action', inbox); }, INBOX);
+  const answer = (code) => (route) => route.fulfill({ status: code, headers: { 'access-control-allow-origin': '*' }, json: {} });
+
   test.beforeEach(({ page, siteUrl }) => page.goto(siteUrl + 'contact.html'));
+
+  test('a reload and the header’s own link keep the message, and only the message, until it’s sent', async ({ page }) => {
+    const [text, edited] = ['Safety talks for new crew leads.', 'One more thing.'];
+    await fillIn(page);
+    await page.reload();
+    await expect(question(page)).toHaveValue(text);
+    await page.evaluate(() => { window.samePage = true; });
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Talk to us' }).click();
+    await page.waitForFunction(() => !window.samePage);
+    await expect(question(page)).toHaveValue(text);
+    expect(await page.evaluate(() => [...Object.values(sessionStorage), ...Object.values(localStorage)])).toEqual([text]);
+
+    // Something written while the message was sending hasn't been sent.
+    const inbox = Promise.withResolvers();
+    await page.route(INBOX, async (route) => { await inbox.promise; await answer(200)(route); });
+    await connect(page);
+    await fillIn(page);
+    await send(page);
+    await question(page).fill(edited);
+    inbox.resolve();
+    await expect(status(page)).toContainText('Your later edits are still here');
+    await page.reload();
+    await expect(question(page)).toHaveValue(edited);
+
+    await connect(page);
+    await fillIn(page);
+    await send(page);
+    await expect(status(page)).toHaveText('Sent. Thank you for writing to us.');
+    await page.reload();
+    await expect(question(page)).toHaveValue('');
+  });
+
+  test('works in a browser that blocks storage', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } }));
+    await page.reload();
+    await fillIn(page);
+    await send(page);
+    await expect(page.getByLabel('Your message')).toHaveValue(/Safety talks/);
+    expect(errors).toEqual([]);
+  });
+
+  test('without an answer from the inbox, it offers the message back and doesn’t say it wasn’t sent', async ({ page }) => {
+    await page.clock.install();
+    await page.reload();
+    await connect(page);
+    await fillIn(page);
+    // An inbox that never answers, and then a connection that drops.
+    for (const failure of [() => {}, (route) => route.abort('connectionreset')]) {
+      await page.route(INBOX, failure);
+      await send(page);
+      await page.clock.runFor(15_000);
+      await expect(status(page)).toHaveText(/^We couldn’t confirm that your message was sent\. You can email it to /);
+      await expect(page.getByLabel('Your message')).toHaveValue(/Safety talks/);
+      await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled();
+      await page.unroute(INBOX);
+    }
+  });
+
+  test('turning the phone keeps the whole unsent message showing', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await fillIn(page);
+    await question(page).fill('Safety talks for new crew leads. '.repeat(12));
+    await send(page);
+    const cutOff = () => page.getByLabel('Your message').evaluate((copy) => copy.scrollHeight - copy.clientHeight);
+    expect(await cutOff()).toBe(0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(cutOff).toBe(0);
+    // Resizing without crossing portrait and landscape rewraps it too.
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await page.setViewportSize({ width: 995, height: 600 });
+    await expect.poll(cutOff).toBe(0);
+  });
 
   test('a missing role is marked like every other missing answer', async ({ page }) => {
     const border = (field) => field.evaluate((el) => getComputedStyle(el).borderTopColor);
@@ -503,21 +768,26 @@ test.describe('the form', () => {
     }
   });
 
-  test('moving to a field shows its label and its error too', async ({ page }) => {
+  test('tabbing to a field shows its label and its error too', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 420 });
     await send(page);
     for (const id of ['message', 'name', 'email']) {
       for (const edge of ['top', 'bottom']) {
-        const { label, error } = await page.locator(`#${id}`).evaluate((field, at) => {
-          // Start with a sliver of the field showing at one edge of the screen.
-          document.activeElement.blur();
-          const box = field.getBoundingClientRect();
-          scrollBy(0, at === 'top' ? box.bottom - 8 : box.top - innerHeight + 8);
-          field.focus();
-          const place = (el) => [el.getBoundingClientRect().top >= 0, el.getBoundingClientRect().bottom <= innerHeight];
-          return { label: place(field.labels[0]), error: place(document.getElementById(`${field.id}-error`)) };
+        const field = page.locator(`#${id}`);
+        await field.evaluate((el, at) => {
+          // Start on the control after the field, with a sliver of the field showing at one edge of the screen.
+          const controls = [...el.form.querySelectorAll('input:not([type=radio]), textarea, button')].filter((control) => control.checkVisibility({ visibilityProperty: true }));
+          controls[controls.indexOf(el) + 1].focus({ preventScroll: true });
+          const box = el.getBoundingClientRect();
+          scrollBy({ top: at === 'top' ? box.bottom - 8 : box.top - innerHeight + 8, behavior: 'instant' });
         }, edge);
-        expect({ label, error }, `${id}, from the ${edge}`).toEqual({ label: [true, true], error: [true, true] });
+        await page.keyboard.press('Shift+Tab');
+        await expect(field).toBeFocused();
+        const visible = () => field.evaluate((el) => {
+          const inView = (part) => part.getBoundingClientRect().top >= 0 && part.getBoundingClientRect().bottom <= innerHeight;
+          return { label: inView(el.labels[0]), error: inView(document.getElementById(`${el.id}-error`)) };
+        });
+        await expect.poll(visible, `${id}, from the ${edge}`).toEqual({ label: true, error: true });
       }
     }
   });
@@ -583,6 +853,114 @@ test.describe('the form', () => {
     await expect(page.locator('[data-mail]')).not.toHaveAttribute('href', /Tuesday|meeting/);
   });
 
+  test('the recovery panel confirms copying only when the clipboard accepts the message', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: {
+        writeText: async () => { if (!window.allowCopy) throw new Error('Blocked'); },
+      } });
+    });
+    await fillIn(page);
+    await send(page);
+    await expect(page.locator('.unsent')).toHaveCSS('opacity', '1');
+    const button = page.getByRole('button', { name: 'Copy message' });
+    const status = page.getByRole('status');
+    await button.click();
+    await expect(status).toContainText('blocked copying');
+    await expect(page.getByLabel('Your message')).toBeFocused();
+    await expect(button.locator('.t-copy-check')).toHaveCSS('opacity', '0');
+    await page.evaluate(() => { window.allowCopy = true; });
+    await button.click();
+    await expect(status).toContainText('Copied. Nothing has been sent');
+    await expect(button).toBeFocused();
+    await expect(button.locator('.t-copy-check')).toHaveCSS('opacity', '1');
+    // Stretch the return transition so the preference changes while it's active.
+    await button.evaluate((el) => el.style.setProperty('--copy-dur', '10000ms'));
+    await page.getByLabel('Organization').fill('Example School');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(button.locator('.t-copy-icon')).toHaveCSS('opacity', '1');
+    await expect(status).not.toContainText('Copied.');
+  });
+
+  test('a slow send keeps its width, confirms success and preserves edits made while waiting', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const response = Promise.withResolvers();
+    await page.route(INBOX, async (route) => {
+      await response.promise;
+      await route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, json: {} });
+    });
+    await page.locator('form').evaluate((form, inbox) => { form.action = inbox; }, INBOX);
+    await fillIn(page);
+    const button = page.getByRole('button', { name: 'Send message' });
+    const width = () => button.evaluate((el) => el.offsetWidth);
+    const idle = await width();
+    await button.click();
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveAttribute('aria-busy', 'true');
+    await expect(button.locator('.t-loading-btn-spin')).toHaveCSS('opacity', '1');
+    expect(await width()).toBe(idle);
+    await page.locator('#message').fill('An edit after clicking Send.');
+    response.resolve();
+    await expect(button.locator('.t-loading-btn-done')).toHaveCSS('opacity', '1');
+    await expect(button).toBeEnabled();
+    await expect(page.locator('#message')).toHaveValue('An edit after clicking Send.');
+    await expect(page.getByRole('status')).toContainText('Your later edits are still here and haven’t been sent.');
+    expect(await width()).toBe(idle);
+    await expect(button).toHaveAttribute('data-state', 'idle');
+  });
+
+  test('after sending a long message on a phone, the notice and both recovery buttons are in view', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await fillIn(page);
+    await page.getByLabel('What would you like to use plato for?').fill('Safety talks for new crew leads. '.repeat(12));
+    await send(page);
+    const status = page.locator('.contact-form').getByRole('status');
+    const mail = page.getByRole('link', { name: 'Open in your email app' });
+    const copyButton = page.getByRole('button', { name: 'Copy message' });
+    await expect(status).toContainText('Nothing has been sent');
+    await expect(status).toBeInViewport({ ratio: 1 });
+    await expect(mail).toBeInViewport({ ratio: 1 });
+    await expect(copyButton).toBeInViewport({ ratio: 1 });
+
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
+    });
+    await copyButton.click();
+    await expect(status).toContainText('Copied.');
+    await expect(status).toContainText('Nothing has been sent');
+    await expect(status).toBeInViewport({ ratio: 1 });
+    await expect(mail).toBeInViewport({ ratio: 1 });
+    await expect(copyButton).toBeInViewport({ ratio: 1 });
+  });
+
+  test('a sent message is in view even when the button sat near the bottom of a phone screen', async ({ page }) => {
+    await page.route(INBOX, (route) => route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, json: {} }));
+    await page.locator('.contact-form').evaluate((form, inbox) => { form.setAttribute('action', inbox); }, INBOX);
+    await page.setViewportSize({ width: 390, height: 664 });
+    await fillIn(page);
+    await page.getByRole('button', { name: 'Send message' }).evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      scrollBy(0, box.bottom - innerHeight + 60);
+    });
+    await send(page);
+    const status = page.locator('.contact-form').getByRole('status');
+    await expect(status).toHaveText('Sent. Thank you for writing to us.');
+    await expect(status).toBeInViewport({ ratio: 1 });
+  });
+
+  test('a pasted long link doesn’t widen the page on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const message = page.getByLabel('What would you like to use plato for?');
+    const before = await message.evaluate((el) => el.offsetHeight);
+    await message.fill(`https://docs.google.com/document/d/${'a'.repeat(120)}/edit`);
+    expect(await message.evaluate((el) => el.offsetHeight)).toBeGreaterThan(before);
+    for (const width of [320, 390, 430, 750, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `${width}px`).toBeLessThanOrEqual(1);
+    }
+  });
+
   test('sends to the address in its action, and keeps the message if that fails', async ({ page }) => {
     const sent = [];
     let status = 500;
@@ -617,7 +995,7 @@ test.describe('the form', () => {
     });
     await page.getByRole('button', { name: 'Copy message' }).click();
     expect(await page.evaluate(() => window.copied)).toEqual(mail.searchParams.get('body'));
-    await expect(page.locator('.contact-form').getByRole('status')).toHaveText('Copied.');
+    await expect(page.locator('.contact-form').getByRole('status')).toHaveText(/^Copied\. Your message didn’t send\./);
     await page.getByLabel('Organization').fill('Example School');
     await expect(page.locator('.contact-form').getByRole('status')).toContainText('didn’t send');
     await expect(page.getByLabel('Your message')).toHaveValue(/Example School/);
