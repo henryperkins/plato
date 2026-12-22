@@ -111,7 +111,7 @@ a:hover { text-decoration-thickness: 2px; }
 h1, h2 { font-weight: 500; text-wrap: balance; }
 h1 { font-size: clamp(2.5rem, 1.3rem + 3.6vw, 4.5rem); line-height: 1.04; letter-spacing: -0.035em; }
 h2, summary { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; }
-p { text-wrap: pretty; }
+p, figcaption { text-wrap: pretty; }
 .lead { font-size: clamp(1.1875rem, 1.1rem + 0.45vw, 1.4375rem); line-height: 1.5; max-width: 48rem; }
 h1 + .lead { margin-top: 1.25rem; }
 .brand { font-weight: 700; }
@@ -174,7 +174,8 @@ h1 .brand, h2 .brand, .button .brand { font-weight: 800; }
 .answer { margin: 1.25rem 0 0 auto; width: min(100%, 31rem); padding: 1.25rem clamp(1.25rem, 2vw, 1.75rem) 1.5rem; border-radius: var(--bubble); background: #fff; color: var(--ink); }
 .answer .speaker { color: var(--ink-soft); margin-bottom: 0.5rem; }
 .said li + li { margin-top: 1rem; }
-.words { font-size: clamp(1.0625rem, 0.875rem + 0.45vw, 1.25rem); font-weight: 500; line-height: 1.5; letter-spacing: -0.01em; }
+/* Balanced, because "pretty" has no effect on highlighted text and left the last word alone on a line. */
+.words { font-size: clamp(1.0625rem, 0.875rem + 0.45vw, 1.25rem); font-weight: 500; line-height: 1.5; letter-spacing: -0.01em; text-wrap: balance; }
 .shows { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.375rem; color: var(--purple); font: 500 0.9375rem/1.4 var(--sans); }
 .t-success-check { flex: none; }
 .t-success-check svg { display: block; overflow: visible; }
@@ -292,7 +293,7 @@ details .fine { margin-top: 2rem; max-width: 34rem; }
 .contact-form label, legend { padding: 0; font-weight: 500; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .optional { font-weight: 400; color: var(--soft); }
-.contact-form label.coach { font-weight: 400; font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem); }
+.contact-form label.coach { display: block; text-wrap: pretty; font-weight: 400; font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem); }
 input:not([type=radio], [type=checkbox]), textarea {
   display: block; width: 100%; margin-top: 0.5rem; padding: 0.75rem 1rem;
   border: 2px solid transparent; border-radius: 0.75rem; background: #fff; color: var(--ink); caret-color: var(--purple);

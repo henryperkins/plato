@@ -358,6 +358,25 @@ test('lines of text are neither long nor cramped', async ({ page, siteUrl }) => 
   }
 });
 
+test('no highlighted sentence leaves its last word alone on a line', async ({ page, siteUrl }) => {
+  await page.goto(siteUrl);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [344, 1024, 1366, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const alone = await page.locator('.words mark').evaluateAll((marks) => marks.filter(({ firstChild: text }) => {
+      const top = (from, to) => {
+        const range = document.createRange();
+        range.setStart(text, from);
+        range.setEnd(text, to);
+        return range.getBoundingClientRect().top;
+      };
+      const last = text.data.lastIndexOf(' ') + 1;
+      return Math.abs(top(last, text.length) - top(last - 2, last - 1)) > 4;
+    }).map((mark) => mark.textContent));
+    expect(alone, `at ${width} px`).toEqual([]);
+  }
+});
+
 test('the text pages offer a sample lesson beside the way to contact the team', async ({ page, siteUrl }) => {
   for (const file of ['research.html', 'open-source.html']) {
     await page.goto(siteUrl + file);
