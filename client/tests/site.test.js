@@ -78,19 +78,35 @@ describe('what the site says matches the code', () => {
   });
 
   it('the AI model and the license', () => {
-    assert.ok(plain(open).includes(`runs on ${SERVICES.model.name} through ${SERVICES.bedrock.name}`));
+    assert.ok(plain(open).includes(`uses ${SERVICES.model.name}, a proprietary model served through ${SERVICES.bedrock.name}`));
     assert.match(read('LICENSE'), /GNU AFFERO GENERAL PUBLIC LICENSE\s+Version 3/);
-    assert.match(plain(open), /AGPL-3\.0 license/);
+    assert.match(read('LICENSE'), /either version 3 of the License, or\s+\(at your option\) any later version/);
+    assert.match(plain(open), /AGPL-3\.0 or later/);
   });
 
   it('who can read a learner’s conversations', () => {
-    assert.match(plain(open), /administrators and testers can open them, including every conversation with the coach\. Educators see progress, but not conversations\./);
+    assert.match(plain(open), /administrators and testers \(a read-only role\) can review those records in logged sessions/);
+    assert.match(plain(open), /Educators can see your progress but can’t open your conversations or profile/);
     const reads = (permission) => ['admin', 'tester', 'educator', 'learner'].filter((role) => can(role, permission));
     assert.deepEqual(reads('impersonation.use'), ['admin', 'tester']);
     assert.ok(reads('users.read').includes('educator'));
     // The app's Privacy page has to name the same people.
     assert.match(prose('client/src/pages/Privacy.jsx'), /administrators and testers can open your lessons, including every conversation with the coach/);
     assert.match(prose('client/src/pages/Privacy.jsx'), /Educators can see your account and progress, but not your conversations\./);
+  });
+
+  it('names the learner material sent to the model', () => {
+    const categories = [
+      [/recent conversation/, /recent messages/],
+      [/context plato assembled/, /context about your lesson and profile/],
+      [/message’s images/, /screenshots you attach/],
+      [/text of pages plato opened from its links/, /text from pages plato opens through links in your message/],
+    ];
+    const data = plain(open.match(/<section id="data"[^>]*>.*?<\/section>/s)[0]);
+    for (const [service, disclosure] of categories) {
+      assert.match(SERVICES.bedrock.sent, service);
+      assert.match(data, disclosure);
+    }
   });
 
   it('the records plato keeps about people, in the same words as the app', () => {
@@ -144,12 +160,7 @@ describe('what the site quotes from philosophers.group', () => {
     },
     'open-source.html': {
       'the-open-source-frontier-gap-is-an-ai-safety-gap/': [
-        'plato is a learning tool, and learners trust it with a lot: their questions, their mistakes, screenshots of their work. To keep that trust, I need to know two things. What happens to their data? And why does the model say what it says to them?',
-        'what it was trained on, or what its weights push it to encourage.',
         'The day one passes, we’ll use it.',
-      ],
-      'testing-what-lasts-ai-safety/': [
-        'Nobody has written good tests for whether a blind reader can use a document, or whether a learner was graded fairly,',
       ],
     },
     'contact.html': {
@@ -229,7 +240,7 @@ describe('navigation between the public pages', () => {
     const routes = links.filter((href) => href.startsWith('https://plato.courses/')).map((href) => new URL(href).pathname);
     assert.ok(routes.includes('/login'));
     for (const route of routes) assert.ok(app.includes(`path="${route}"`), route);
-    const files = links.flatMap((href) => href.match(/^https:\/\/github\.com\/1111philo\/plato\/blob\/main\/(.+)$/)?.[1] ?? []);
+    const files = links.flatMap((href) => href.match(/^https:\/\/github\.com\/1111philo\/plato\/(?:blob|tree)\/main\/([^#?]+)/)?.[1] ?? []);
     assert.ok(files.length > 0);
     for (const file of files) assert.ok(existsSync(new URL(`../../${file}`, import.meta.url)), file);
   });
@@ -260,7 +271,10 @@ describe('the privacy policy', () => {
 
   it('is one click from the send button and from every page', () => {
     assert.match(contact.match(/<form\b.*?<\/form>/s)[0], /href="privacy\.html"/);
-    for (const [file, html] of Object.entries(pages)) assert.ok(hrefs(html.match(/<footer\b.*?<\/footer>/s)[0]).includes('privacy.html'), file);
+    for (const [file, html] of Object.entries(pages)) {
+      const footer = html.match(/<footer\b.*?<\/footer>/s)[0];
+      assert.match(footer, /href="privacy\.html"[^>]*>Website privacy policy<\/a>/, file);
+    }
   });
 });
 

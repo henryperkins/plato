@@ -7,7 +7,7 @@ The public website explains **plato** to educators, employers and learners, and 
 | [Home](index.html) | What **plato** is, a sample exchange, uses for each audience, why it exists and the link to AI Leaders |
 | [How it works](how-it-works.html) | A lesson in screenshots, answers about grading and personalization, and the [lesson builder](how-it-works.html#builder) |
 | [Research](research.html) | Six recent studies behind how **plato** teaches, what they leave open, and the reason and risk behind keeping lessons short |
-| [Open source](open-source.html) | The license, AI model, Data Trace, access to learner data and public tests |
+| [Open source](open-source.html) | The license and self-hosting requirements, who can see learner records and what goes to Bedrock, and links to Data Trace documentation and public tests |
 | [Talk to us](contact.html) | The inquiry and meeting-request form, and how 11:11 Philosopher's Group began |
 | [Privacy](privacy.html) | A draft policy for this website and its contact form |
 | [AI Leaders privacy policy](ai-leaders-privacy.html) | The team's draft policy for the program: ai-leaders.org, the **plato** classroom, Slack, surveys and the team's records (received 2026-12-22) |
@@ -38,7 +38,7 @@ The site is ready for review. These decisions still need a person before launch.
 - [ ] **This website's privacy policy.** `privacy.html` is a draft. It describes what the website does, and each dashed box (`class="todo"`) is something only the team can settle: who reads messages, how long they're kept, how to have one deleted, and the approval and date. If an outside service will receive the messages, name it under "Who gets it".
 - [ ] **AI Leaders' privacy policy.** `ai-leaders-privacy.html` is a draft too, and each bold bracket is a gap for the team. It's separate because it doesn't cover this website or its form. `client/tests/site.test.js` fails if the "Not in effect" line goes while a bracket is left. Once the policy is in effect, link it beside "Apply to AI Leaders" on the homepage and in `how-it-works.html`.
 - [ ] **Who runs AI Leaders.** The homepage says the University of Illinois Chicago Open Source Fund does, from the report on ai-leaders.org. The policy draft leaves the organization blank. Settle it, and make the two agree.
-- [ ] **Learners' data.** No page links to [plato.courses/privacy](https://plato.courses/privacy), because on December 22, 2026 that page still said there is no tracking. The AI Leaders policy names it without a link. `client/src/pages/Privacy.jsx` has the correction. Add the links once the app's next release puts it live.
+- [ ] **Learners' data.** Keep the disclosure at [Learner data](open-source.html#data). The footer's **Website privacy policy** covers this site and the contact form. As of December 25, 2026, [plato.courses/privacy](https://plato.courses/privacy) still says there is no tracking. Link to it for more detail once the corrected app copy is live.
 - [ ] **Demo video.** If one becomes available, "One lesson, start to finish" in `how-it-works.html` is the place for it.
 - [ ] **The link back from ai-leaders.org.** When arranging it, ask the site owner to correct the MIT reference to [AGPL-3.0](../LICENSE) for **plato**.
 
@@ -77,7 +77,7 @@ npx cf@1.3.0 deploy .                                 # the live website
 
 ## Changing the site
 
-- Keep the same navigation in every HTML file, moving `aria-current="page"` to the current page's link. The logo links home. `404.html` has the same links, starting at the domain root.
+- Keep the same navigation in every HTML file, moving `aria-current="page"` to the current page's link. The logo links home. Let the header groups wrap in document order so Tab follows the visible rows. `404.html` has the same links, starting at the domain root.
 - The pages load nothing from other websites, and `_headers` enforces it. A script, font, image or request from somewhere else needs a change there and in `privacy.html`. Inline scripts are blocked too.
 - `motion.js` enables touch feedback on all pages, holds each highlight until its whole line is on the screen and animates the expandable answers. Their chevrons follow the `open` attribute in `styles.css`. The navigation, answers and highlights work without JavaScript.
 - `site.js` runs the contact form. It keeps an unsent message in the tab's `sessionStorage`, so a reload doesn't erase it, and stores nothing else. The native inputs control their own checkmarks and radio dots. The send button only shows success after the inbox accepts the message. The copy button only shows a check after the clipboard accepts the text.
@@ -105,14 +105,17 @@ npx cf@1.3.0 deploy .                                 # the live website
 | Learners can read their profile, and it follows the notes they add | "Learner Profile" in `client/src/pages/Settings.jsx` |
 | The coach knows what a learner showed in the unit's other lessons | "Course progress" in `docs/ARCHITECTURE.md` |
 | Institutions can connect Microsoft sign-in | `docs/SSO.md` |
+| Which lesson records classroom staff can review | `impersonation.use` in `server/src/lib/permissions.js` and [Admin “View as User”](../docs/ARCHITECTURE.md#admin-view-as-user) |
+| What learner material is sent to Bedrock | `SERVICES.bedrock` in `client/src/lib/transparency.js` |
 | No outside analytics or advertising; **plato**'s own records of sign-ins, lesson activity and opened notifications | `TRACKING` in `client/src/lib/transparency.js`, which the app's own pages show in the same words. It rests on the services listed there, and on the server's audit log, activity fields and `notify:state` |
 | What the contact form asks for, and what stays in the browser | `contact.html` and `site.js` |
 | What the AI Leaders policy says about **plato** | The team's draft, checked against the code on December 22, 2026: roles in `client/src/lib/permissions.js`, what the AI is sent in `client/src/lib/transparency.js`, the audit log in `server/template.yaml`, backups in `docs/DEPLOY.md`, and signup, which keeps a used invite and its answers (`markInviteUsed`). What it says about the program's other tools and records is the team's |
 | No cookies or analytics on this website, and nothing loaded from other websites | The files in this folder, and the browser tests that record every request |
-| Amazon doesn't use prompts or replies to train models | [Amazon Bedrock FAQs](https://aws.amazon.com/bedrock/faqs/), under Security |
+| Amazon doesn't use prompts or replies to train models | [Amazon Bedrock security and privacy](https://aws.amazon.com/bedrock/security-privacy-responsible-ai/) |
 | The AI Leaders application asks for details including phone number, employment status and learning goals | [The form on ai-leaders.org](https://ai-leaders.org/#apply), which gets these questions from plato.courses' [public field definitions](https://plato.courses/v1/user-fields) |
 | AI Leaders is a free micro-credential run by the University of Illinois Chicago Open Source Fund | The report on ai-leaders.org |
-| No truly open model on Amazon Bedrock meets **plato**'s bar yet | `SERVICES.model` in `client/src/lib/transparency.js` |
+| The coach uses a proprietary model, and self-hosting requires Bedrock access for live lessons | `SERVICES.model` in `client/src/lib/transparency.js` and [the setup guide](../README.md#ai-provider) |
+| The model decision, Data Trace's grading evidence and public tests | [`docs/MODEL_SELECTION.md`](../docs/MODEL_SELECTION.md), the `verdict` view in `client/src/lib/traceView.js`, [`docs/AGENT_EVALS.md`](../docs/AGENT_EVALS.md), and [`evals/results`](../evals/results/) |
 | The coach guides and leaves the answer to the learner | "Scaffold, don't solve" in `client/prompts/coach.md` |
 | The coach's grading stands when the check can't run twice in a row | `checkGrading` in `client/src/lib/lessonEngine.js` |
 | Short lessons taught hospital staff about delirium | [Hunter and others, 2026](https://doi.org/10.1093/ageing/afag129), a review of 15 studies of lessons under 15 minutes. Of 40 results, 36 were positive and 12 were statistically significant. In the pooled studies, knowledge of delirium (effect size 0.80) and recognizing it (0.91) both improved. The comparison groups got no training |
@@ -127,6 +130,5 @@ npx cf@1.3.0 deploy .                                 # the live website
 | The question behind **plato**, and why it came from building AI Leaders | [**plato** – Better Education for Everyone](https://philosophers.group/plato-agentic-classroom/), April 2026 |
 | Where AI Leaders' learners live | [Leading with Purpose](https://philosophers.group/leading-with-purpose-lets-turn-social-action-into-living-wage-careers/), November 2026 |
 | Why **plato** checks for copied wording | [PSA: **plato** Is Bold and Lowercase](https://philosophers.group/psa-__plato__-is-bold-and-lowercase-test-economy-tier-models-and-apps-using-them/), November 2026 |
-| The two questions about trust, what a closed model hides, and "The day one passes, we'll use it" | [The Open Source Frontier Gap Is an AI Safety Gap](https://philosophers.group/the-open-source-frontier-gap-is-an-ai-safety-gap/), December 2026 |
-| 11:11 Philosopher's Group is writing tests for fair grading and giving them away | [Testing What Lasts](https://philosophers.group/testing-what-lasts-ai-safety/), December 2026 |
+| “The day one passes, we’ll use it.” | [The Open Source Frontier Gap Is an AI Safety Gap](https://philosophers.group/the-open-source-frontier-gap-is-an-ai-safety-gap/), December 2026 |
 | 11:11 Philosopher's Group is a nonprofit that began in New Orleans in 2021 as a Sunday meetup at 11:11 AM | [The blog's homepage](https://philosophers.group/) and the [origin story](https://philosophers.notion.site/origin) it links to |
