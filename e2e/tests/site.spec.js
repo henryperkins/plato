@@ -186,6 +186,19 @@ test.describe('without JavaScript', () => {
       if (file === 'contact.html') await expect(page.locator('form')).toHaveAttribute('action', /^(mailto:|https:)/);
     }
   });
+
+  test('the Open source jump links put keyboard focus at the relevant disclosure', async ({ page, siteUrl }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(siteUrl + 'open-source.html');
+    const jumps = page.getByRole('navigation', { name: 'On this page' });
+    for (const [name, id] of [['Source code', 'source'], ['Learner data', 'data'], ['Data Trace', 'trace']]) {
+      await jumps.getByRole('link', { name }).press('Enter');
+      await expect(page).toHaveURL(siteUrl + `open-source.html#${id}`);
+      const disclosure = page.locator(`#${id}`);
+      await expect(disclosure).toBeFocused();
+      await expect(disclosure.getByRole('heading', { name, exact: true })).toBeInViewport();
+    }
+  });
 });
 
 for (const file of sitePages) {
@@ -269,6 +282,37 @@ for (const address of [...sitePages, 'contact.html?role=educator']) {
   });
 }
 
+test('keyboard focus follows the visible rows of the shared header', async ({ page, siteUrl }) => {
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(siteUrl + 'open-source.html');
+    await page.evaluate(() => document.fonts.ready);
+    const visualOrder = await nav.getByRole('link').evaluateAll((links) => links.map((link) => {
+      const { x, y, height } = link.getBoundingClientRect();
+      return { href: link.getAttribute('href'), x, center: y + height / 2 };
+    }).sort((a, b) => Math.abs(a.center - b.center) < 4 ? a.x - b.x : a.center - b.center)
+      .map(({ href }) => href));
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+    for (const href of visualOrder) {
+      await page.keyboard.press('Tab');
+      await expect(nav.locator(`a[href="${href}"]`), `at ${width} px`).toBeFocused();
+    }
+  }
+});
+
+test('Open source links receive visible focus in a short desktop window', async ({ page, siteUrl }) => {
+  await page.setViewportSize({ width: 1440, height: 480 });
+  await page.goto(siteUrl + 'open-source.html');
+  await page.getByRole('link', { name: 'Skip to content' }).press('Enter');
+  for (const link of await page.getByRole('main').getByRole('link').all()) {
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+    await expect(link).toBeInViewport({ ratio: 1 });
+  }
+});
+
 for (const [name, width] of [['phone', 390], ['desktop', 1280]]) {
   test(`buttons and links that stand alone are big enough to tap on a ${name}`, async ({ page, siteUrl }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -319,7 +363,7 @@ test('the lines that close a list start where its text starts', async ({ page, s
     for (const width of [390, 768, 1024, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(siteUrl + file);
-      const [text, ...closing] = await page.locator('main :is(.reasons li:last-child p, .after p, .actions)')
+      const [text, ...closing] = await page.locator('main :is(.reasons li:last-child p, .open .policy section:last-child > div, .after p, .actions)')
         .evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
       expect(closing, `${file} at ${width}`).toEqual(closing.map(() => text));
     }
@@ -377,7 +421,7 @@ test('no highlighted sentence leaves its last word alone on a line', async ({ pa
   }
 });
 
-test('the text pages offer a sample lesson beside the way to contact the team', async ({ page, siteUrl }) => {
+test('the text pages offer a sample lesson', async ({ page, siteUrl }) => {
   for (const file of ['research.html', 'open-source.html']) {
     await page.goto(siteUrl + file);
     await page.getByRole('main').locator('.actions').getByRole('link', { name: 'See a lesson' }).click();
@@ -385,8 +429,8 @@ test('the text pages offer a sample lesson beside the way to contact the team', 
   }
 });
 
-test('each information page ends with a way to contact the team', async ({ page, siteUrl }) => {
-  for (const file of ['how-it-works.html', 'research.html', 'open-source.html']) {
+test('the lesson and research pages end with a way to contact the team', async ({ page, siteUrl }) => {
+  for (const file of ['how-it-works.html', 'research.html']) {
     await page.goto(siteUrl + file);
     const actions = page.getByRole('main').locator('.actions').last();
     await actions.getByRole('link', { name: 'Talk to us', exact: true }).click();
@@ -419,10 +463,12 @@ test.describe('the highlighter', () => {
     test('waits on a phone until the sample is on the screen', async ({ page, siteUrl }) => {
       await page.setViewportSize({ width: 375, height: 667 });
       await page.goto(siteUrl);
-      await expect.poll(() => unfinished(homepage(page))).toEqual(Array(6).fill('paused'));
-      await page.mouse.wheel(0, 400);
-      await expect.poll(() => unfinished(homepage(page))).toEqual([]);
-      expect(await marked(homepage(page))).toBe(true);
+      const sample = homepage(page);
+      await expect.poll(() => unfinished(sample)).toEqual(Array(6).fill('paused'));
+      await sample.scrollIntoViewIfNeeded();
+      await expect(sample).toBeInViewport({ ratio: 1 });
+      await expect.poll(() => unfinished(sample)).toEqual([]);
+      expect(await marked(sample)).toBe(true);
     });
 
     test('each line waits until all of it is on the screen, from above or below', async ({ page, siteUrl }) => {
