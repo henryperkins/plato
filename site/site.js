@@ -1,12 +1,12 @@
-// The page reads without this script, and the form still opens an email with
-// the answers in it. With it, the form checks the answers, sends them without
-// leaving the page, and says plainly when nothing was sent.
+// A mailto action prepares a draft. Only a connected HTTPS inbox can confirm a send.
 
 const form = document.querySelector('.contact-form');
 const result = form.querySelector('.result');
 const unsent = form.querySelector('.unsent');
+const mail = unsent.querySelector('[data-mail]');
 const copy = form.querySelector('#copy');
 const copyButton = form.querySelector('[data-copy]');
+const copyResult = form.querySelector('.copy-result');
 const when = form.querySelector('#when');
 const send = form.querySelector('[type=submit]');
 const { message, role, name, email, meeting } = form.elements;
@@ -20,7 +20,7 @@ function ms(name, fallback) {
 }
 
 form.noValidate = true;
-form.querySelector('#zone').textContent = `Your time zone, ${zone}, is sent with your message.`;
+form.querySelector('#zone').textContent = `Your request will include your time zone, ${zone}.`;
 
 function syncMeeting(event) {
   // Only animate a visitor's choice, not initial layout or history restoration.
@@ -40,7 +40,7 @@ form.addEventListener('formdata', ({ formData }) => {
 });
 
 // A reload would empty the form, and so would this page's own link in the header.
-// Keep the message, and nothing else, in this tab until it's sent or the tab closes.
+// Only the message persists in this tab. Opening a mail app does not confirm delivery.
 const DRAFT = 'plato-contact-message';
 function keepDraft(text) {
   try {
@@ -57,11 +57,15 @@ message.addEventListener('input', () => keepDraft(message.value));
 const audience = new URLSearchParams(location.search).get('role');
 if (!role.value && (audience === 'educator' || audience === 'employer')) role.value = `an ${audience}`;
 
+function valid(field) {
+  return field.validity.valid && (field.type === 'radio' || !field.required || field.value.trim() !== '');
+}
+
 /** Shows or clears one field's error. Returns whether the field is fine. */
 function check(field) {
   const holder = field.type === 'radio' ? field.closest('fieldset') : field;
   const wrap = field.closest('.t-input-wrap');
-  const ok = field.validity.valid && (field.type === 'radio' || !field.required || field.value.trim() !== '');
+  const ok = valid(field);
   if (ok) holder.removeAttribute('aria-invalid');
   else holder.setAttribute('aria-invalid', 'true');
   wrap.classList.toggle('is-error', !ok);
@@ -106,7 +110,10 @@ form.addEventListener('input', ({ target }) => {
 function asText(data) {
   const lines = [data.get('message').trim(), '', `${data.get('name')}, ${data.get('email')}`, `I’m ${data.get('role')}.`];
   if (data.get('organization')) lines.push(`Organization: ${data.get('organization')}`);
-  if (data.get('meeting')) lines.push(`I’d like a meeting. ${data.get('times') || 'Any time'} (${zone})`);
+  if (data.get('meeting')) {
+    const times = data.get('times')?.trim();
+    lines.push(`I’d like a meeting.${times ? ' ' + times : ''} (${zone})`);
+  }
   return lines.join('\n');
 }
 
@@ -115,40 +122,54 @@ let unsentNotice, hidePanel, copyReset;
 function resetCopy() {
   clearTimeout(copyReset);
   copyButton.dataset.state = 'idle';
+  copyResult.textContent = '';
 }
 
-/** Shows the whole message without a scrollbar of its own. */
+// The draft is hidden on load. Check browser support independently of its layout.
+const sizesToContent = CSS.supports('field-sizing', 'content');
+
 function fitCopy() {
+  if (sizesToContent) return;
   copy.style.height = 'auto';
   copy.style.height = `${copy.scrollHeight + 4}px`;
 }
 
-// Turning the phone, resizing the window or zooming text rewraps the message.
-let copyWidth = 0;
-new ResizeObserver(() => {
-  if (copy.clientWidth === copyWidth) return;
-  copyWidth = copy.clientWidth;
-  if (unsent.dataset.open === 'true') fitCopy();
-}).observe(copy);
+// The label spans the same grid column and changes height with text settings.
+// Watching it avoids a resize loop when we adjust the draft's own height.
+if (!sizesToContent) {
+  new ResizeObserver(() => {
+    requestAnimationFrame(() => {
+      if (unsent.dataset.open === 'true') fitCopy();
+    });
+  }).observe(copy.labels[0]);
+}
 
 function updateUnsent() {
   const text = asText(new FormData(form));
-  // Clear a previous “Copied” message without announcing every keystroke.
+  const ready = checked.every(valid);
+  const notice = ready
+    ? `${unsentNotice} You can email it to ${contactEmail.textContent}, or copy it.`
+    : `${unsentNotice} Check your answers before opening the email.`;
+  // Preserve the text for recovery even while an edit makes the draft invalid.
   resetCopy();
-  if (result.textContent !== unsentNotice) result.textContent = unsentNotice;
+  if (result.textContent !== notice) result.textContent = notice;
   copy.value = text;
-  unsent.querySelector('[data-mail]').href = `${contactEmail.href}?subject=${encodeURIComponent('About plato')}&body=${encodeURIComponent(text)}`;
+  mail.hidden = !ready;
+  if (ready) mail.href = `${contactEmail.href}?subject=${encodeURIComponent('About plato')}&body=${encodeURIComponent(text)}`;
+  else mail.removeAttribute('href');
   fitCopy();
 }
 
 function showUnsent(why) {
   clearTimeout(hidePanel);
-  unsentNotice = `${why} You can email it to ${contactEmail.textContent}, or copy it.`;
+  unsentNotice = why;
   unsent.hidden = false;
   unsent.inert = false;
   updateUnsent();
   unsent.dataset.open = 'true';
-  result.scrollIntoView({ block: 'start' });
+  // Keep the keyboard's current stop visible. Tab goes straight to the mail link.
+  const start = document.activeElement === send ? send : result;
+  start.scrollIntoView({ block: 'start' });
 }
 
 function closeUnsent() {
@@ -201,18 +222,32 @@ async function deliver(data) {
   }
 }
 
+function validate() {
+  const wrong = checked.filter((field) => !check(field));
+  if (wrong.length) {
+    if (unsent.dataset.open === 'true') updateUnsent();
+    focusError(wrong[0]);
+    return false;
+  }
+  return true;
+}
+
+// Check the live values again in case a field changed without an input event.
+mail.addEventListener('click', (event) => {
+  if (!validate()) event.preventDefault();
+  else updateUnsent();
+});
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (send.disabled) return;
   resetSend();
-  const wrong = checked.filter((field) => !check(field));
-  if (wrong.length) {
-    focusError(wrong[0]);
-    return;
-  }
+  if (!validate()) return;
 
   if (!form.action.startsWith('https:')) {
-    showUnsent('Nothing has been sent, because this form isn’t connected to an inbox yet. Your message is ready.');
+    // Enter in a text field submits without moving focus to the button.
+    if (form.contains(document.activeElement)) send.focus({ preventScroll: true });
+    showUnsent('Nothing has been sent.');
     return;
   }
   closeUnsent();
@@ -250,17 +285,17 @@ form.addEventListener('submit', async (event) => {
 copyButton.addEventListener('click', async () => {
   const text = copy.value;
   resetCopy();
-  // Replace a previous result so copying the same message again is announced.
-  if (result.textContent !== unsentNotice) result.textContent = unsentNotice;
   try {
     await navigator.clipboard.writeText(text);
     if (unsent.inert || copy.value !== text) return;
     copyButton.dataset.state = 'copied';
-    copyReset = setTimeout(resetCopy, ms('--copy-revert', 1500));
-    result.textContent = `Copied. ${unsentNotice}`;
+    copyReset = setTimeout(() => { copyButton.dataset.state = 'idle'; }, ms('--copy-revert', 1500));
+    copyResult.textContent = 'Copied.';
+    copyResult.scrollIntoView({ block: 'nearest' });
   } catch {
     if (unsent.inert || copy.value !== text) return;
+    copyResult.textContent = 'Your browser blocked copying. Copy the selected text below.';
     copy.select();
-    result.textContent = `Your browser blocked copying. The message is selected, so you can copy it yourself. ${unsentNotice}`;
+    copyResult.scrollIntoView({ block: 'start' });
   }
 });

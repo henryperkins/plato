@@ -32,7 +32,7 @@ function counts(coach, learner, quote = learner) {
 
 describe('what the site shows is what plato does', () => {
   it('the example that doesn’t count and the one that does are judged that way', () => {
-    const cases = [...lesson.matchAll(/<p class="coach">(.*?)<\/p>\s*<p class="bubble">(.*?)<\/p>\s*<p class="verdict">(.*?)<\/p>/gs)]
+    const cases = [...lesson.matchAll(/<div class="case">\s*<p class="coach">(.*?)<\/p>\s*<p class="bubble">(.*?)<\/p>\s*<p class="verdict">(.*?)<\/p>/gs)]
       .map((match) => match.slice(1).map(plain));
     assert.deepEqual(cases.map(([, , verdict]) => verdict.split('.')[0]), ['Doesn’t count', 'Counts']);
     for (const [coach, learner, verdict] of cases) assert.equal(counts(coach, learner), verdict.startsWith('Counts'), learner);
@@ -266,14 +266,15 @@ describe('the privacy policy', () => {
     const scripts = script + read('site/motion.js');
     assert.doesNotMatch(scripts, /localStorage|indexedDB|\.cookie\b/);
     assert.deepEqual([...scripts.matchAll(/sessionStorage\.setItem\(([^,]+),/g)].map(([, key]) => key), ['DRAFT']);
-    assert.match(policy(), /until you send it or close the tab/);
+    assert.match(policy(), /clear the message field or close the tab/i);
+    assert.match(policy(), /sending (an )?email.*doesn’t clear/i);
   });
 
-  it('is one click from the send button and from every page', () => {
-    assert.match(contact.match(/<form\b.*?<\/form>/s)[0], /href="privacy\.html"/);
+  it('is available before the first field and from every page', () => {
+    assert.match(contact.split('<textarea')[0], /href="privacy\.html"/);
     for (const [file, html] of Object.entries(pages)) {
       const footer = html.match(/<footer\b.*?<\/footer>/s)[0];
-      assert.match(footer, /href="privacy\.html"[^>]*>Website privacy policy<\/a>/, file);
+      assert.match(footer, /href="privacy\.html"[^>]*>Website privacy policy(?: \(new tab\))?<\/a>/, file);
     }
   });
 });

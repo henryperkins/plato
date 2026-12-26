@@ -1,6 +1,54 @@
 // Let Safari apply :active to links and buttons during a touch.
 document.addEventListener('touchstart', () => {}, { passive: true });
 
+// Reflow can move a keyboard-focused link far from its old scroll position.
+// Only follow a link the reader was still looking at before the layout changed.
+document.addEventListener('focusin', ({ target: link }) => {
+  if (!link.matches('a[href]:focus-visible')) return;
+
+  // On touch screens, changing toolbar height alone shouldn't move the page.
+  const trackHeight = matchMedia('(pointer: fine)').matches;
+  let width = innerWidth;
+  let height = innerHeight;
+  let visible = false;
+  const resized = () => width !== innerWidth || (trackHeight && height !== innerHeight);
+
+  function keepInView() {
+    if (!visible || !link.matches(':focus-visible') || !document.hasFocus()) return;
+    if (window.visualViewport && visualViewport.scale !== 1) return;
+
+    const limit = document.documentElement.clientHeight;
+    const margin = 8; // 3px outline, 3px offset and room for rounding
+    const rect = link.getBoundingClientRect();
+    if (!rect.height || (rect.top >= margin && rect.bottom <= limit - margin)) return;
+    const alignTop = rect.top < margin || rect.height + 2 * margin > limit;
+    const delta = alignTop ? rect.top - margin : rect.bottom + margin - limit;
+    window.scrollBy({ top: delta, behavior: 'instant' });
+  }
+
+  function onResize() {
+    if (!resized()) return;
+    width = innerWidth;
+    height = innerHeight;
+    keepInView();
+  }
+
+  const visibility = new IntersectionObserver((entries) => {
+    // WebKit can report the new intersection before the window resize event.
+    if (!resized()) visible = entries[entries.length - 1].isIntersecting;
+  });
+  // Text enlargement and images loading after a resize can both move the link.
+  const layout = new ResizeObserver(keepInView);
+  visibility.observe(link);
+  layout.observe(document.body);
+  window.addEventListener('resize', onResize);
+  link.addEventListener('blur', () => {
+    visibility.disconnect();
+    layout.disconnect();
+    window.removeEventListener('resize', onResize);
+  }, { once: true });
+});
+
 // Each line waits until its words and its tick are both on the screen. There's one
 // highlighter, so lines that arrive together take turns. Without this script they
 // play as soon as the page loads or an answer opens.

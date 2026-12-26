@@ -213,6 +213,9 @@ mark {
 .notes p, .reasons p, .after p, .who p { margin-top: 0.5rem; }
 .notes p { max-width: var(--line-length); }
 .ask { margin-top: 1rem; }
+.transcript { max-width: 34rem; margin-top: 0.5rem; }
+.transcript summary { padding-block: 0.875rem; color: var(--purple); font: 600 1.0625rem/1.4 var(--sans); letter-spacing: normal; }
+.transcript p { margin-top: 1rem; }
 
 /* Further questions about the sample lesson */
 .questions { padding-block: clamp(2rem, 4vw, 3.5rem); }
@@ -268,15 +271,27 @@ details .fine { margin-top: 2rem; max-width: 34rem; }
 .policy :is(p, ul, table) + *, .policy li + li { margin-top: 0.75rem; }
 .policy ul { padding-left: 1.25rem; list-style: disc; }
 .policy :is(b:not(.brand), strong, th) { font-weight: 600; }
+@media (max-width: 47.99rem) {
+  .policy a.unbroken[href^="mailto:"] { white-space: normal; }
+}
+
+/* Keep the labelled stack on phones and in browsers without container queries. */
 .policy table { width: 100%; border-collapse: collapse; }
 .policy :is(th, td) { padding: 0; text-align: left; vertical-align: top; }
-@media (max-width: 47.99rem) {
-  .policy :is(table, tbody, tbody tr, tbody th, td) { display: block; }
-  .policy thead { position: absolute; clip-path: inset(50%); }
-  .policy tbody tr + tr { margin-top: 1rem; }
-  /* The column headings are off the screen here, so name each cell. Screen readers already do. */
-  .policy td:not(:empty)::before { color: var(--soft); content: "What it does: "; content: "What it does: " / ""; }
-  .policy td:last-child:not(:empty)::before { content: "What it receives: "; content: "What it receives: " / ""; }
+.policy :is(table, tbody, tbody tr, tbody th, td) { display: block; }
+.policy thead { position: absolute; clip-path: inset(50%); overflow-wrap: anywhere; }
+.policy tbody tr + tr { margin-top: 1rem; }
+/* Keep the real headers for screen readers and label each nonempty cell visually. */
+.policy td:where(:not(:empty))::before { color: var(--soft); content: "What it does: "; content: "What it does: " / ""; }
+.policy td:where(:last-child:not(:empty))::before { content: "What it receives: "; content: "What it receives: " / ""; }
+
+/* The three columns need about 33rem with enlarged letter and word spacing. */
+@container policy-table (min-width: 33rem) {
+  .policy :is(table, tbody, tbody tr, tbody th, td) { display: revert; }
+  .policy thead { position: static; clip-path: none; overflow-wrap: inherit; }
+  .policy td::before { content: none; }
+  .policy :is(th, td) { padding: 0.625rem 1rem 0.625rem 0; }
+  .policy tr + tr, .policy tbody { border-top: 1px solid var(--rule); }
 }
 
 /* Who it's for */
@@ -318,7 +333,7 @@ input[type=checkbox] { border-radius: 0.3rem; }
 .choices label, .check { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; font-weight: 400; cursor: pointer; }
 .choices label { gap: 0.5rem; padding: 0.375rem 0.9375rem 0.375rem 0.75rem; border: 1.5px solid var(--rule); border-radius: 0.75rem; }
 .choices label:has(:checked) { --focus: var(--purple); background: #fff; border-color: #fff; color: var(--purple); }
-.error { display: none; }
+.error { display: none; overflow-wrap: anywhere; }
 [aria-invalid=true] ~ .error, fieldset[aria-invalid=true] .error { display: flex; align-items: center; margin-top: 0.5rem; font-weight: 500; color: var(--error); }
 .contact-form [aria-invalid=true]:is(input, textarea) { border-color: var(--error); box-shadow: 0 0 0 2px var(--error); }
 fieldset[aria-invalid=true] .choices label { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
@@ -327,7 +342,7 @@ fieldset[aria-invalid=true] .choices label { border-color: var(--error); box-sha
 .result:empty { position: absolute; } /* takes no room, and stays there for screen readers to hear */
 .result { font-size: 1.1875rem; line-height: 1.5; scroll-margin-block: 1rem; }
 .unsent { display: grid; gap: 1rem; }
-.unsent textarea { margin-top: -0.5rem; }
+.unsent textarea { margin-top: -0.5rem; field-sizing: content; }
 [hidden] { display: none !important; }
 
 /* Footer */
@@ -359,15 +374,14 @@ fieldset[aria-invalid=true] .choices label { border-color: var(--error); box-sha
   .logo img { width: clamp(6.5rem, 10vw, 7.4375rem); }
   .hero { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
   summary { justify-content: start; gap: 0.5rem; }
-  .illustrated { grid-template-columns: minmax(0, 1fr) 24rem; gap: 2.5rem; }
+  .illustrated { grid-template-columns: minmax(0, 1fr) min(24rem, 50%); gap: 2.5rem; }
   .cases { grid-template-columns: 1fr 1fr; gap: 3rem clamp(2.5rem, 6vw, 5rem); }
   .reasons li, .after, .policy section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 2rem; }
   :is(.reasons, .after) p { grid-column: 2; }
   :is(.reasons, .after) h2 + p { margin-top: 0; }
   .reasons ~ .actions, .policy section ~ .actions, .open > .policy + .actions { margin-left: calc((100% - 2rem) * 5 / 12 + 2rem); } /* under the second column */
   .policy section > div { margin-top: 0; }
-  .policy :is(th, td) { padding: 0.625rem 1rem 0.625rem 0; }
-  .policy tr + tr, .policy tbody { border-top: 1px solid var(--rule); }
+  .policy section > div:has(> table) { container: policy-table / inline-size; }
   .who > div, .why, .leaders { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); column-gap: 3rem; }
   .who p, .who .next { grid-column: 2; }
   .who p { margin-top: 0; }
@@ -378,7 +392,7 @@ fieldset[aria-invalid=true] .choices label { border-color: var(--error); box-sha
 @media (min-width: 48rem) and (width < 62rem) {
   /* The lesson is still in three pictures, each beside its notes. */
   #lesson { display: flow-root; }
-  #lesson .screen, .notes .frame { float: left; width: 24rem; margin: 0 2.5rem 2.5rem 0; }
+  #lesson .screen, .notes .frame { float: left; width: min(24rem, 50%); margin: 0 2.5rem 2.5rem 0; }
   #lesson .screen, .notes { margin-top: 2rem; }
   .notes { display: block; }
   .notes p { max-width: none; }

@@ -3,7 +3,8 @@ import { BRAND_RE } from '../../client/src/lib/brand.js';
 import { test, sitePages, INBOX } from '../website.js';
 import { expectAccessible } from '../helpers.js';
 
-const send = (page) => page.getByRole('button', { name: 'Send message' }).click();
+const submit = (page) => page.locator('.contact-form button[type=submit]');
+const send = (page) => submit(page).click();
 
 /** The focused element's ring: how wide it is, and how it contrasts with what it's drawn on. */
 const focusRing = (page) => page.evaluate(() => {
@@ -67,6 +68,9 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 800 }], ['pho
       await summary.press('Enter');
       await expect(details).toHaveAttribute('open', '');
     }
+    const transcript = page.getByText('Read the conversation', { exact: true });
+    await transcript.press('Enter');
+    await expect(page.getByText(/call the repair number on the door/)).toBeVisible();
     await expectAccessible(page, { label: `lesson details, ${name}` });
     await page.getByRole('link', { name: 'Talk to us about teaching' }).click();
     await expect(page.getByLabel('an educator')).toBeChecked();
@@ -170,7 +174,7 @@ test.describe('without JavaScript', () => {
     await page.goto(siteUrl + 'contact.html');
     await fillIn(page);
     // Don't wait for the page to change: if the policy blocks the form, it never does.
-    await page.getByRole('button', { name: 'Send message' }).click({ noWaitAfter: true });
+    await page.getByRole('button', { name: 'Prepare email' }).click({ noWaitAfter: true });
     await new Promise((resolve) => setTimeout(resolve, 250));
     expect(blocked).toEqual([]);
   });
@@ -344,6 +348,118 @@ test('each page has one main button', async ({ page, siteUrl }) => {
   for (const file of sitePages) {
     await page.goto(siteUrl + file);
     await expect(page.getByRole('main').locator('.button:not(.quiet):visible'), file).toHaveCount(1);
+  }
+});
+
+test('the AI Leaders addresses and stacked table fit at 200% text', async ({ page, siteUrl }) => {
+  await page.goto(siteUrl + 'ai-leaders-privacy.html');
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 640 });
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.getByRole('columnheader')).toHaveCount(3);
+    const addresses = page.locator('main a[href^="mailto:"]');
+    await expect(addresses.first()).toBeVisible();
+    expect(await addresses.evaluateAll((links) => links.every(({ parentElement }) =>
+      parentElement.scrollWidth <= parentElement.clientWidth + 1))).toBe(true);
+    // The visually hidden table header can still widen the document.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('the AI Leaders services table fits its column as text and screen width change', async ({ page, siteUrl }) => {
+  await page.goto(siteUrl + 'ai-leaders-privacy.html');
+  const table = page.getByRole('table');
+  const address = table.getByRole('link', { name: 'help@ai-leaders.org' });
+  for (const scale of ['100%', '200%']) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, scale);
+    for (const width of [767, 768, 820, 1024, 1280, 1440, 1600, 1920, 2560]) {
+      await page.setViewportSize({ width, height: 860 });
+      await page.evaluate(() => document.fonts.ready);
+      const layout = await table.evaluate((el) => ({
+        spill: el.getBoundingClientRect().right - el.parentElement.getBoundingClientRect().right,
+        pageWidth: document.documentElement.scrollWidth,
+        stacked: getComputedStyle(el).display === 'block',
+        labels: [...el.querySelectorAll('tbody tr:first-child td')].map((cell) => getComputedStyle(cell, '::before').content),
+      }));
+      const state = `${width}px at ${scale}`;
+      expect(layout.spill, state).toBeLessThanOrEqual(1);
+      expect(layout.pageWidth, state).toBe(width);
+      if (width === 767) expect(layout.stacked).toBe(true);
+      if (width === 2560 || (width === 1280 && scale === '100%')) expect(layout.stacked).toBe(false);
+      expect(layout.labels[0].includes('What it does'), state).toBe(layout.stacked);
+      expect(layout.labels[1].includes('What it receives'), state).toBe(layout.stacked);
+      await expect(table.getByRole('columnheader')).toHaveCount(3);
+      await address.focus();
+      await expect(address).toBeInViewport({ ratio: 1 });
+      await address.blur();
+    }
+  }
+});
+
+test('resizing keeps the focused policy link and its outline in view without refocusing', async ({ page, siteUrl }) => {
+  await page.setViewportSize({ width: 767, height: 860 });
+  await page.goto(siteUrl + 'ai-leaders-privacy.html');
+  await page.evaluate(() => document.fonts.ready);
+  const link = page.getByRole('table').getByRole('link');
+  await page.getByRole('link', { name: 'Skip to content' }).press('Enter');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+  await expect(link).toBeFocused();
+  const outlineFits = () => link.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    return el.matches(':focus-visible') && ring > 0 && rect.top >= ring && rect.bottom + ring <= innerHeight;
+  });
+  await expect.poll(outlineFits).toBe(true);
+  await link.evaluate((el) => el.addEventListener('blur', () => { el.dataset.blurred = 'yes'; }));
+  for (const [width, height] of [[768, 860], [768, 380], [767, 860]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(outlineFits).toBe(true);
+  }
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  await expect.poll(outlineFits).toBe(true);
+  for (const width of [768, 1024, 768]) {
+    await page.setViewportSize({ width, height: 860 });
+    await expect.poll(outlineFits).toBe(true);
+  }
+  await expect(link).not.toHaveAttribute('data-blurred');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('main').getByRole('link').nth(4)).toBeFocused();
+});
+
+test('resizing leaves a keyboard user who scrolled away from a focused link in place', async ({ page, siteUrl }) => {
+  await page.setViewportSize({ width: 767, height: 860 });
+  await page.goto(siteUrl + 'ai-leaders-privacy.html');
+  const link = page.getByRole('table').getByRole('link');
+  await link.focus();
+  await expect(link).toBeInViewport();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(link).not.toBeInViewport();
+  await page.setViewportSize({ width: 768, height: 860 });
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(link).toBeFocused();
+  await expect(link).not.toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test('the teaching link stays clear of the lesson images when resized at 200% text', async ({ page, siteUrl }) => {
+  await page.setViewportSize({ width: 430, height: 740 });
+  await page.goto(siteUrl + 'how-it-works.html');
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('#builder summary').press('Tab');
+  const link = page.getByRole('link', { name: 'Talk to us about teaching' });
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport({ ratio: 1 });
+  for (const width of [768, 991, 1024]) {
+    await page.setViewportSize({ width, height: 860 });
+    await expect(link).toBeFocused();
+    await expect(link).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const box = await link.boundingBox();
+    const image = await page.locator('#builder img').boundingBox();
+    expect(box.x + box.width + 6).toBeLessThanOrEqual(image.x);
   }
 });
 
@@ -787,6 +903,183 @@ test.describe('the form', () => {
 
   test.beforeEach(({ page, siteUrl }) => page.goto(siteUrl + 'contact.html'));
 
+  test('at 200% text, the focused email and its correction fit together', async ({ page }) => {
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    await fillIn(page);
+    const email = page.getByLabel('Email');
+    await email.fill('invalid');
+    const error = page.locator('#email-error');
+    for (const [width, height] of [[320, 568], [360, 640], [667, 320], [992, 800]]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => document.fonts.ready);
+      await send(page);
+      await expect(email).toBeFocused();
+      await expect(email).toBeInViewport({ ratio: 1 });
+      await expect(error).toBeInViewport({ ratio: 1 });
+      expect(await error.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    await email.fill('avery@example.org');
+    await expect(error).toBeEmpty();
+    await send(page);
+    await expect(page.getByLabel('Your message')).toHaveValue(/avery@example.org/);
+  });
+
+  test('changing text spacing on an open draft keeps the full message readable', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 680 });
+    await fillIn(page);
+    await question(page).fill('Safety talks for new crew leads. '.repeat(12));
+    await send(page);
+    const draft = page.getByLabel('Your message');
+    const original = await draft.inputValue();
+    const extra = () => draft.evaluate((el) => el.scrollHeight - el.clientHeight);
+    await expect.poll(extra).toBeLessThanOrEqual(1);
+    await page.addStyleTag({ content: `
+      * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+      p { margin-bottom: 2em !important; }
+    ` });
+    await expect.poll(extra).toBeLessThanOrEqual(1);
+    await expect(draft).toHaveValue(original);
+    expect(new URL(await page.locator('[data-mail]').getAttribute('href')).searchParams.get('body')).toBe(original);
+  });
+
+  test('explains the email handoff before entry and prepares a draft without a POST', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 680 });
+    const posts = [];
+    page.on('request', (request) => { if (request.method() === 'POST') posts.push(request.url()); });
+    await expect(submit(page)).toHaveAccessibleName('Prepare email');
+    const explanation = page.getByText(/send it (from|in) your email app/i);
+    await expect(explanation).toBeVisible();
+    expect((await explanation.boundingBox()).y).toBeLessThan((await question(page).boundingBox()).y);
+    await fillIn(page);
+    await send(page);
+    await expect(status(page)).toContainText('Nothing has been sent');
+    await expect(page.locator('[data-mail]')).toHaveAttribute('href', /^mailto:/);
+    expect(posts).toEqual([]);
+  });
+
+  test('an unspecified meeting time never offers unrestricted availability', async ({ page }) => {
+    await fillIn(page);
+    await page.getByLabel('I’d like a meeting').check();
+    await send(page);
+    const zone = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
+    for (const times of ['', '   ', 'Monday 3–4 pm']) {
+      await page.locator('#times').fill(times);
+      const text = await page.getByLabel('Your message').inputValue();
+      const line = times.trim() ? 'I’d like a meeting. Monday 3–4 pm' : 'I’d like a meeting.';
+      expect(text.split('\n').at(-1)).toBe(`${line} (${zone})`);
+      expect(new URL(await page.locator('[data-mail]').getAttribute('href')).searchParams.get('body')).toBe(text);
+    }
+  });
+
+  test('an invalid edit immediately withdraws the email link until corrected', async ({ page }) => {
+    await fillIn(page);
+    await send(page);
+    const mail = page.locator('[data-mail]');
+    const email = page.getByLabel('Email');
+    await email.fill('alex@');
+    await expect(mail).not.toHaveAttribute('href');
+    await expect(mail).toBeHidden();
+    await expect(status(page)).not.toContainText('ready');
+    await send(page);
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByLabel('Your message')).toHaveValue(/Safety talks/);
+    await email.fill('alex@example.org');
+    await expect(mail).toBeVisible();
+    await expect(mail).toHaveAttribute('href', /alex%40example.org/);
+    await question(page).fill('   ');
+    await expect(mail).not.toHaveAttribute('href');
+    await question(page).fill('New workshop');
+    await expect(mail).toHaveAttribute('href', /New%20workshop/);
+    // Simulate a field change without an input event. Never follow the mail link in this test.
+    await email.evaluate((el) => { el.value = 'alex@'; });
+    const cancelled = await mail.evaluate((el) => {
+      const click = new MouseEvent('click', { cancelable: true });
+      let prevented;
+      el.addEventListener('click', (event) => {
+        prevented = event.defaultPrevented;
+        event.preventDefault();
+      }, { once: true });
+      el.dispatchEvent(click);
+      return prevented;
+    });
+    expect(cancelled).toBe(true);
+    await expect(email).toBeFocused();
+    await expect(mail).not.toHaveAttribute('href');
+  });
+
+  test('privacy review leaves the prepared draft and meeting in the original tab', async ({ page, siteUrl }) => {
+    await page.goto(siteUrl + 'contact.html?role=educator');
+    await fillIn(page);
+    await page.getByLabel('I’d like a meeting').check();
+    await page.locator('#times').fill('Tuesday after 2');
+    await page.locator('#organization').fill('Example School');
+    await send(page);
+    const prepared = await page.getByLabel('Your message').inputValue();
+    const link = page.getByRole('link', { name: /^Privacy policy/ });
+    await expect(link).toHaveAccessibleName(/new tab/i);
+    await link.focus();
+    const place = await page.evaluate(() => scrollY);
+    const [policy] = await Promise.all([page.waitForEvent('popup'), link.press('Enter')]);
+    await expect(policy).toHaveURL(siteUrl + 'privacy.html');
+    expect(await policy.evaluate(() => window.opener === null && !sessionStorage.length)).toBe(true);
+    await policy.close();
+    await expect(page).toHaveURL(siteUrl + 'contact.html?role=educator');
+    await expect(link).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(place);
+    await expect(page.getByLabel('an educator')).toBeChecked();
+    await expect(page.getByLabel('I’d like a meeting')).toBeChecked();
+    await expect(page.locator('#times')).toHaveValue('Tuesday after 2');
+    await expect(page.locator('#organization')).toHaveValue('Example School');
+    await expect(page.getByLabel('Your message')).toHaveValue(prepared);
+    expect(await page.evaluate(() => Object.values(sessionStorage))).toEqual(['Safety talks for new crew leads.']);
+  });
+
+  test('keyboard preparation keeps focus in view with the email action next', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 680 });
+    await fillIn(page);
+    await submit(page).press('Enter');
+    await expect(submit(page)).toBeFocused();
+    await expect(submit(page)).toBeInViewport({ ratio: 1 });
+    await expect(status(page)).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Tab');
+    await expect(page.locator('[data-mail]')).toBeFocused();
+    await expect(page.locator('[data-mail]')).toBeInViewport({ ratio: 1 });
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    await expect(page.locator('[data-mail]')).toBeFocused();
+    await expect(page.locator('[data-mail]')).toBeInViewport({ ratio: 1 });
+  });
+
+  test('preparing with Enter from the email field leaves a visible keyboard focus', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 680 });
+    await fillIn(page);
+    await page.getByLabel('Email').press('Enter');
+    await expect(status(page)).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(':focus')).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Tab');
+    await expect(page.locator('[data-mail]')).toBeFocused();
+  });
+
+  test('at 200% text, blocked copying shows the instruction and the selected text together', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 680 });
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: async () => { throw new Error('Blocked'); },
+    } }));
+    await fillIn(page);
+    await send(page);
+    const button = page.getByRole('button', { name: 'Copy message' });
+    await button.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await button.click();
+    await expect(page.getByText(/blocked copying/i)).toBeInViewport({ ratio: 1 });
+    const text = page.getByLabel('Your message');
+    await expect(text).toBeFocused();
+    expect(await text.evaluate((el) => el.selectionStart === 0 && el.selectionEnd === el.value.length)).toBe(true);
+    expect((await text.boundingBox()).y).toBeLessThan(580);
+    await expect(status(page)).toContainText('Nothing has been sent');
+  });
+
   test('a reload and the header’s own link keep the message, and only the message, until it’s sent', async ({ page }) => {
     const [text, edited] = ['Safety talks for new crew leads.', 'One more thing.'];
     await fillIn(page);
@@ -841,12 +1134,14 @@ test.describe('the form', () => {
       await page.clock.runFor(15_000);
       await expect(status(page)).toHaveText(/^We couldn’t confirm that your message was sent\. You can email it to /);
       await expect(page.getByLabel('Your message')).toHaveValue(/Safety talks/);
-      await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled();
+      await expect(submit(page)).toBeEnabled();
       await page.unroute(INBOX);
     }
   });
 
   test('turning the phone keeps the whole unsent message showing', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
     await page.setViewportSize({ width: 844, height: 390 });
     await fillIn(page);
     await question(page).fill('Safety talks for new crew leads. '.repeat(12));
@@ -859,6 +1154,7 @@ test.describe('the form', () => {
     await page.setViewportSize({ width: 1280, height: 600 });
     await page.setViewportSize({ width: 995, height: 600 });
     await expect.poll(cutOff).toBe(0);
+    expect(errors).toEqual([]);
   });
 
   test('a missing role is marked like every other missing answer', async ({ page }) => {
@@ -986,12 +1282,13 @@ test.describe('the form', () => {
     const button = page.getByRole('button', { name: 'Copy message' });
     const status = page.getByRole('status');
     await button.click();
-    await expect(status).toContainText('blocked copying');
+    await expect(page.locator('.copy-result')).toContainText('blocked copying');
     await expect(page.getByLabel('Your message')).toBeFocused();
     await expect(button.locator('.t-copy-check')).toHaveCSS('opacity', '0');
     await page.evaluate(() => { window.allowCopy = true; });
     await button.click();
-    await expect(status).toContainText('Copied. Nothing has been sent');
+    await expect(page.locator('.copy-result')).toHaveText('Copied.');
+    await expect(status).toContainText('Nothing has been sent');
     await expect(button).toBeFocused();
     await expect(button.locator('.t-copy-check')).toHaveCSS('opacity', '1');
     // Stretch the return transition so the preference changes while it's active.
@@ -999,7 +1296,7 @@ test.describe('the form', () => {
     await page.getByLabel('Organization').fill('Example School');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(button.locator('.t-copy-icon')).toHaveCSS('opacity', '1');
-    await expect(status).not.toContainText('Copied.');
+    await expect(page.locator('.copy-result')).toBeEmpty();
   });
 
   test('a slow send keeps its width, confirms success and preserves edits made while waiting', async ({ page }) => {
@@ -1011,7 +1308,7 @@ test.describe('the form', () => {
     });
     await page.locator('form').evaluate((form, inbox) => { form.action = inbox; }, INBOX);
     await fillIn(page);
-    const button = page.getByRole('button', { name: 'Send message' });
+    const button = submit(page);
     const width = () => button.evaluate((el) => el.offsetWidth);
     const idle = await width();
     await button.click();
@@ -1046,7 +1343,7 @@ test.describe('the form', () => {
       Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
     });
     await copyButton.click();
-    await expect(status).toContainText('Copied.');
+    await expect(page.locator('.copy-result')).toHaveText('Copied.');
     await expect(status).toContainText('Nothing has been sent');
     await expect(status).toBeInViewport({ ratio: 1 });
     await expect(mail).toBeInViewport({ ratio: 1 });
@@ -1058,7 +1355,7 @@ test.describe('the form', () => {
     await page.locator('.contact-form').evaluate((form, inbox) => { form.setAttribute('action', inbox); }, INBOX);
     await page.setViewportSize({ width: 390, height: 664 });
     await fillIn(page);
-    await page.getByRole('button', { name: 'Send message' }).evaluate((button) => {
+    await submit(page).evaluate((button) => {
       const box = button.getBoundingClientRect();
       scrollBy(0, box.bottom - innerHeight + 60);
     });
@@ -1115,7 +1412,8 @@ test.describe('the form', () => {
     });
     await page.getByRole('button', { name: 'Copy message' }).click();
     expect(await page.evaluate(() => window.copied)).toEqual(mail.searchParams.get('body'));
-    await expect(page.locator('.contact-form').getByRole('status')).toHaveText(/^Copied\. Your message didn’t send\./);
+    await expect(page.locator('.copy-result')).toHaveText('Copied.');
+    await expect(page.locator('.contact-form').getByRole('status')).toContainText('didn’t send');
     await page.getByLabel('Organization').fill('Example School');
     await expect(page.locator('.contact-form').getByRole('status')).toContainText('didn’t send');
     await expect(page.getByLabel('Your message')).toHaveValue(/Example School/);
