@@ -40,54 +40,19 @@
       <div class="wrap hero">
         <div class="pitch">
           <h1 id="title">Learn by talking it through.</h1>
-          <p class="lead"><b class="brand">plato</b> is an open source learning platform with an AI coach. You practice one skill at a time, in about half an hour, and the coach adapts to what you already know. Educators and employers can build their own lessons.</p>
-          <p class="actions">
-            <a class="button t-press t-learn" href="how-it-works.html">See a lesson <svg class="t-learn-chevron" aria-hidden="true" viewBox="0 0 16 16"><g transform="translate(3 0)">
-                <path class="arrow-stem" d="M-1 8H10"/>
-                <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
-                <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
-              </g></svg></a>
-            <a class="button t-press quiet" href="contact.html">Talk to us</a>
-          </p>
+          <p class="lead">Practice one skill in about half an hour. Your AI coach adapts to your answers.</p>
         </div>
 
-        <figure class="proof">
-          <figcaption>Sample lesson: <b>Write a note for the next shift</b></figcaption>
-          <p class="coach"><span class="speaker">Coach</span> “The freezer’s acting up” doesn’t say what’s wrong or what to do <span class="unbroken">about it</span>. How would you rewrite it for the next shift?</p>
-          <div class="answer">
-            <p class="speaker" id="learner">Learner</p>
-            <ol class="said" aria-labelledby="learner">
-              <li style="--i:0">
-                <p class="words"><mark>Freezer 2 is at 20 degrees, and it should be at 0.</mark></p>
-                <p class="shows">
-                  <span class="t-success-check" data-state="in" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/><path d="M6.8 12.6l3.4 3.4 7-7.4"/></svg>
-                  </span>
-                  <span><span class="sr-only">Objective met: </span>What’s wrong, with a detail to check</span>
-                </p>
-              </li>
-              <li style="--i:1">
-                <p class="words"><mark>I moved the ice cream to freezer 1.</mark></p>
-                <p class="shows">
-                  <span class="t-success-check" data-state="in" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/><path d="M6.8 12.6l3.4 3.4 7-7.4"/></svg>
-                  </span>
-                  <span><span class="sr-only">Objective met: </span>What’s already been done</span>
-                </p>
-              </li>
-              <li style="--i:2">
-                <p class="words"><mark>If it isn’t any colder when you open, call the repair number on the door.</mark></p>
-                <p class="shows">
-                  <span class="t-success-check" data-state="in" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/><path d="M6.8 12.6l3.4 3.4 7-7.4"/></svg>
-                  </span>
-                  <span><span class="sr-only">Objective met: </span>What to do next, and when</span>
-                </p>
-              </li>
-            </ol>
-          </div>
-          <p class="fine">We highlighted the words that met each objective.</p>
-        </figure>
+        <div class="proof">
+          <p class="sample">Sample lesson <span>1 / 5</span></p>
+          <h2>Asking a designer for advice</h2>
+          <figure>
+            <figcaption>First draft</figcaption>
+            <img src="assets/replay/first-draft.png" width="628" height="164" fetchpriority="high" alt="Learner. Hi! I liked your new signup form. Could I pick your brain about it?">
+          </figure>
+          <a class="button t-press" href="how-it-works.html#feedback">See the coach’s feedback
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div>
       </div>
     </section>
 
@@ -95,7 +60,7 @@
       <div class="who">
         <div>
           <h2>Educators</h2>
-          <p>Tell the <a href="how-it-works.html#builder">lesson builder</a> what your learners should be able to do. Preview the lesson, invite your class and follow their progress.</p>
+          <p>Set a goal in the <a href="how-it-works.html#builder">lesson builder</a> and track your class’s progress.</p>
           <a class="next t-learn" href="contact.html?role=educator">Talk to us about <span>teaching <svg class="t-learn-chevron" aria-hidden="true" viewBox="0 0 16 16"><g transform="translate(3 0)">
               <path class="arrow-stem" d="M-1 8H10"/>
               <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
@@ -104,16 +69,22 @@
         </div>
         <div>
           <h2>Employers</h2>
-          <p>Turn a task like leaving a note for the next shift or giving a safety talk into a lesson your team can practice on the job.</p>
+          <p>Help your team practice a task, like giving a safety talk.</p>
           <a class="next t-learn" href="contact.html?role=employer">Talk to us about your <span>team <svg class="t-learn-chevron" aria-hidden="true" viewBox="0 0 16 16"><g transform="translate(3 0)">
               <path class="arrow-stem" d="M-1 8H10"/>
               <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
               <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
             </g></svg></span></a>
         </div>
-        <div>
+        <div id="ai-leaders">
           <h2>Learners</h2>
-          <p>Practice on a phone or computer. To join the AI Leaders wait list, you’ll need to share details including your phone number, employment status and learning goals.</p>
+          <div>
+            <p>AI Leaders offers a free micro-credential in AI literacy and leadership.</p>
+            <details class="waitlist">
+              <summary>What’s on the wait-list form?</summary>
+              <p>Your phone number, employment status and learning goals.</p>
+            </details>
+          </div>
           <a class="next t-learn" href="https://ai-leaders.org/#apply">Apply to <span>AI Leaders <svg class="t-learn-chevron" aria-hidden="true" viewBox="0 0 16 16"><g transform="translate(3 0)">
               <path class="arrow-stem" d="M-1 8H10"/>
               <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
@@ -123,30 +94,28 @@
       </div>
     </section>
 
-    <section class="wrap why" id="why" aria-labelledby="why-title">
-      <h2 id="why-title">Why we built it</h2>
-      <div>
-        <figure class="quote">
-          <blockquote cite="https://philosophers.group/plato-agentic-classroom/">
-            <p>“What would a classroom look like if it actually adapted – to the subject, to the student, and to the moment?”</p>
-          </blockquote>
-          <figcaption>Blake Bertuccelli-Booth, <span class="unbroken">co-founder</span> of 11:11 Philosopher’s Group</figcaption>
-        </figure>
-        <p>The question came from building AI Leaders, a course on a subject that changes every week. “Most online courses work like textbooks,” Blake wrote. “You write the content, you publish it, and it sits there aging.”</p>
-        <a class="next t-learn" href="https://philosophers.group/plato-agentic-classroom/">Read Blake’s <span>post <svg class="t-learn-chevron" aria-hidden="true" viewBox="0 0 16 16"><g transform="translate(3 0)">
-            <path class="arrow-stem" d="M-1 8H10"/>
-            <path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/>
-            <path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/>
-          </g></svg></span></a>
+    <div class="tint">
+      <div class="wrap questions">
+        <details id="why">
+          <summary>
+            <h2>Why we built <b class="brand">plato</b></h2>
+            <span class="t-icon-swap" aria-hidden="true">
+              <span class="t-icon" data-icon="a"></span>
+              <span class="t-icon" data-icon="b"></span>
+            </span>
+          </summary>
+          <div data-origin="top-left">
+            <figure class="quote">
+              <blockquote cite="https://philosophers.group/plato-agentic-classroom/">
+                <p>“What would a classroom look like if it actually adapted – to the subject, to the student, and to the moment?”</p>
+              </blockquote>
+              <figcaption><a href="https://philosophers.group/plato-agentic-classroom/">Blake Bertuccelli-Booth</a>, co-founder of 11:11 Philosopher’s Group</figcaption>
+            </figure>
+            <p>We built <b class="brand">plato</b> as an open source learning platform for <a href="https://ai-leaders.org/">AI Leaders</a>.</p>
+          </div>
+        </details>
       </div>
-    </section>
-
-    <section class="tint" id="ai-leaders" aria-labelledby="leaders-title">
-      <div class="wrap leaders">
-        <h2 id="leaders-title"><a href="https://ai-leaders.org/">AI Leaders</a> on <b class="brand">plato</b></h2>
-        <p>The University of Illinois Chicago Open Source Fund runs this free micro-credential in AI literacy and leadership. Its learners live in <a href="https://philosophers.group/leading-with-purpose-lets-turn-social-action-into-living-wage-careers/">Chicago, in rural Louisiana and all over Bangladesh</a>.</p>
-      </div>
-    </section>
+    </div>
   </main>
 
   <footer class="deep">

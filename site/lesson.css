@@ -1,0 +1,90 @@
+/* On small screens keep the controls above the example, where they stay put
+   even when the lesson overview is taller than the first message. */
+#lesson { display: flex; flex-direction: column; }
+#lesson > .purple { order: -2; }
+.lesson-title {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding-block: 0.875rem; border-top: 1px solid var(--rule);
+}
+.lesson-title h1 { font-size: clamp(1.0625rem, 2vw, 1.3125rem); line-height: 1.25; letter-spacing: -0.015em; }
+.counter { flex: none; font-size: 1rem; font-variant-numeric: tabular-nums; }
+
+.slide { padding-block: clamp(1.25rem, 3vw, 2rem); margin-inline: auto; max-width: 32rem; }
+/* With the replay active, the chosen slide is already first. Keep the page
+   header in view on arrival. Without script the anchor jumps to the excerpt. */
+#lesson[aria-roledescription] .slide { scroll-margin-top: 100vh; }
+/* On short phones leave room for the lesson title and controls so the
+   coach's whole reply fits when arriving from the homepage. */
+@media screen and (max-width: 47.99rem) and (max-height: 47rem) {
+  #lesson[aria-roledescription] .slide { scroll-margin-top: 7.5rem; }
+}
+.slide + .slide { border-top: 1px solid var(--line); }
+.slide .speaker { color: var(--purple); font-weight: 600; font-size: clamp(1rem, 1.65vw, 1.25rem); }
+.slide h2 { margin-block: 0.4em 0.3em; font-size: clamp(2rem, 5vw, 3.75rem); font-weight: 550; line-height: 1.05; letter-spacing: -0.045em; }
+.slide h2 + p { color: var(--soft); font-size: clamp(1.0625rem, 1.75vw, 1.3125rem); line-height: 1.45; max-width: 33ch; }
+.slide figure {
+  display: grid; place-items: center; margin-top: 1.25rem; min-height: 12rem;
+  padding-block: 0.625rem; border-radius: 1rem; background: #f5f5f4;
+}
+.slide img { width: 24.3125rem; }
+.exchange img { width: 26.5rem; }
+.goals img { width: 22.375rem; border-radius: 0.75rem 0.75rem 0 0; }
+.lesson-caption { display: flex; align-items: center; justify-content: center; padding-bottom: 1.25rem; }
+.lesson-caption p { text-align: center; }
+
+.controls:not([hidden]) {
+  order: -1; display: flex; justify-content: center; align-items: center;
+  gap: min(2vw, 1.25rem); padding: 0.75rem 4px;
+}
+.steps { display: flex; min-width: 0; counter-reset: slide; gap: min(1vw, 0.375rem); }
+.controls button {
+  display: grid; place-items: center; min-width: 0; min-height: 2.75rem;
+  width: 2.75rem; padding: 0; border: 1px solid transparent; border-radius: 2rem;
+  color: var(--purple-deep); background: transparent; cursor: pointer; font: 550 1rem/1.25 var(--sans);
+}
+.steps button span { display: none; }
+.steps button::before { counter-increment: slide; content: counter(slide); }
+.steps button:hover { background: var(--lilac); }
+.controls > button, .steps [aria-current="step"] { background: var(--purple); color: white; }
+.controls > button:hover, .steps [aria-current="step"]:hover { background: var(--button-hover); }
+.controls > button[aria-disabled="true"] { background: #e6dbf6; color: #6b597f; cursor: default; }
+.controls svg { display: block; width: 1.375rem; height: 1.375rem; stroke: currentColor; stroke-width: 2; stroke-linecap: round; fill: none; }
+.progress { display: none; height: 0.375rem; width: 25%; border-radius: 1rem; background: var(--tint); }
+.progress::before { content: ""; display: block; width: var(--complete); height: 100%; border-radius: inherit; background: var(--purple); }
+#lesson + .tint .actions { align-items: center; gap: 0.75rem 1.5rem; }
+
+@media (min-width: 48rem) {
+  .slide:not([hidden]) {
+    display: grid; grid-template-columns: minmax(0, 0.97fr) minmax(0, 1.03fr); align-items: center;
+    gap: 5%; max-width: none;
+  }
+  .slide > div { max-width: 26rem; }
+  .slide figure { margin: 0; min-height: min(28.5rem, 56vw); }
+  .slide img { max-width: 94%; }
+  .lesson-caption { justify-content: space-between; }
+  .progress:not([hidden]) { display: block; }
+  .controls:not([hidden]) { order: 0; padding: 1rem; }
+  .steps button { padding-inline: 0.875rem; width: auto; }
+  .steps button::before { content: none; }
+  .steps button span { display: inline; }
+  #lesson + .tint .questions { padding-top: 0; }
+}
+/* Keep the arrows within reach in a short laptop window. */
+@media screen and (min-width: 48rem) and (max-height: 51rem) {
+  .slide { padding-block: 1.125rem; }
+  .slide figure { min-height: 25rem; }
+  .goals img { width: 19.5rem; }
+  .lesson-caption { padding-bottom: 0.75rem; }
+  .controls:not([hidden]) { padding-block: 0.75rem; }
+}
+@media screen {
+  .slide[hidden] + .slide { border-top: 0; }
+}
+@media (forced-colors: active) {
+  .steps [aria-current="step"] { border: 3px solid Highlight; text-decoration: underline; }
+  .controls > button[aria-disabled="true"] { color: GrayText; }
+}
+@media print {
+  #lesson .controls, .counter, #lesson .progress { display: none; }
+  .slide, .slide[hidden] { display: block !important; break-inside: avoid; }
+}

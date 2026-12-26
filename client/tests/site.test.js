@@ -38,17 +38,21 @@ describe('what the site shows is what plato does', () => {
     for (const [coach, learner, verdict] of cases) assert.equal(counts(coach, learner), verdict.startsWith('Counts'), learner);
   });
 
-  it('every sentence marked in the opening message counts', () => {
-    const [, proof] = home.match(/<figure class="proof">(.*?)<\/figure>/s);
-    const coach = plain(proof.match(/<p class="coach">(.*?)<\/p>/s)[1]);
-    const sentences = [...proof.matchAll(/<mark>(.*?)<\/mark>/gs)].map((match) => plain(match[1]));
-    assert.equal(sentences.length, 3);
-    for (const sentence of sentences) assert.ok(counts(coach, sentences.join(' '), sentence), sentence);
-    assert.match(plain(proof), /We highlighted the words that met each objective/);
+  it('the homepage starts the same lesson and continues at the coach’s reply', () => {
+    const sample = home.match(/<div class="proof">(.*?)<\/div>/s)[1];
+    const steps = [...lesson.matchAll(/<div class="slide" id="([^"]+)">/g)];
+    assert.equal(steps.length, 5);
+    assert.ok(plain(sample).includes('1 / ' + steps.length));
+    assert.equal(plain(sample.match(/<h2>(.*?)<\/h2>/s)[1]), plain(lesson.match(/<h1 [^>]+>(.*?)<\/h1>/s)[1]));
+    const draft = (html) => html.match(/<img src="(assets\/replay\/[^"]+)"[^>]* alt="([^"]+)"/).slice(1);
+    assert.deepEqual(draft(sample), draft(lesson));
+    assert.match(draft(sample)[1], /^Learner\. .+\?$/);
+    assert.equal(steps[1][1], 'feedback');
+    assert.deepEqual(hrefs(sample), ['how-it-works.html#feedback']);
   });
 
   it('the quote check cannot establish who wrote text pasted from elsewhere', () => {
-    const quote = 'Freezer 2 is at 20 degrees, and it should be at 0.';
+    const quote = 'Could you email me one tip for testing that flow with just a keyboard?';
     assert.ok(counts('What would you write?', `Here is what ChatGPT wrote for me: ${quote}`, quote));
     assert.match(plain(lesson), /can’t tell (?:whether|if) you wrote/);
     assert.doesNotMatch(plain(lesson), /words are the learner’s own/);
@@ -67,11 +71,11 @@ describe('what the site says matches the code', () => {
   it('lesson objectives and completion score', () => {
     assert.deepEqual([MIN_OBJECTIVES, MAX_OBJECTIVES], [2, 4]);
     assert.match(plain(lesson), /two to four objectives/);
-    assert.ok(plain(lesson).includes(`met every objective and the coach gives your work a progress score of ${MAX_PROGRESS} out of ${MAX_PROGRESS}`));
+    assert.ok(plain(lesson).includes(`meet every objective and earn a progress score of ${MAX_PROGRESS} out of ${MAX_PROGRESS}`));
   });
 
   it('a screenshot can count as evidence on the turn it was attached', () => {
-    assert.match(plain(lesson), /A screenshot can also count as evidence/);
+    assert.match(plain(lesson), /evidence in your messages or screenshots/);
     const verdict = { objectives: [{ n: 1, shown: true, quote: '[image]' }] };
     assert.deepEqual(groundVerdict(verdict, [], [1], { imageThisTurn: true }).shown, [1]);
     assert.deepEqual(groundVerdict(verdict, [], [1]).shown, []);
@@ -85,7 +89,7 @@ describe('what the site says matches the code', () => {
   });
 
   it('who can read a learner’s conversations', () => {
-    assert.match(plain(open), /administrators and testers \(a read-only role\) can review those records in logged sessions/);
+    assert.match(plain(open), /administrators and testers can review your conversations, screenshots, progress and profile\. Each session is logged\. Testers have read-only access/);
     assert.match(plain(open), /Educators can see your progress but can’t open your conversations or profile/);
     const reads = (permission) => ['admin', 'tester', 'educator', 'learner'].filter((role) => can(role, permission));
     assert.deepEqual(reads('impersonation.use'), ['admin', 'tester']);
@@ -143,8 +147,6 @@ describe('what the site quotes from philosophers.group', () => {
     'index.html': {
       'plato-agentic-classroom/': [
         'What would a classroom look like if it actually adapted – to the subject, to the student, and to the moment?',
-        'Most online courses work like textbooks,',
-        'You write the content, you publish it, and it sits there aging.',
       ],
     },
     'how-it-works.html': {
@@ -154,7 +156,6 @@ describe('what the site quotes from philosophers.group', () => {
     },
     'research.html': {
       'platos-microlearning/': [
-        'the amount of information our working memory can hold at once.',
         'If not carefully designed, delivering isolated snippets can cause learners to lose sight of the big picture.',
       ],
     },
@@ -192,8 +193,11 @@ describe('navigation between the public pages', () => {
   it('the homepage offers contact, and people apply to AI Leaders on its own site', () => {
     const pitch = home.match(/<div class="pitch">(.*?)<\/div>/s)[1];
     assert.match(plain(pitch), /coach adapts/);
-    assert.match(plain(pitch), /Educators and employers/);
-    assert.match(pitch, /href="contact\.html">Talk to us</);
+    assert.match(plain(home), /open source learning platform/);
+    const audience = home.match(/<section [^>]*id="who"[^>]*>(.*?)<\/section>/s)[1];
+    assert.deepEqual([...audience.matchAll(/<h2>(.*?)<\/h2>/g)].map(([, heading]) => heading), ['Educators', 'Employers', 'Learners']);
+    assert.match(plain(audience), /AI Leaders.*free micro-credential.*wait-list.*phone number, employment status and learning goals.*Apply to AI Leaders/);
+    assert.match(home.match(/<header\b.*?<\/header>/s)[0], /href="contact\.html">Talk to us</);
     assert.doesNotMatch(pitch, /Apply to/);
     for (const html of [home, lesson]) {
       const links = [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)].filter(([, , label]) => plain(label) === 'Apply to AI Leaders');
@@ -263,7 +267,7 @@ describe('the privacy policy', () => {
   });
 
   it('is right that the browser keeps an unsent message, and nothing else', () => {
-    const scripts = script + read('site/motion.js');
+    const scripts = script + read('site/motion.js') + read('site/lesson.js');
     assert.doesNotMatch(scripts, /localStorage|indexedDB|\.cookie\b/);
     assert.deepEqual([...scripts.matchAll(/sessionStorage\.setItem\(([^,]+),/g)].map(([, key]) => key), ['DRAFT']);
     assert.match(policy(), /clear the message field or close the tab/i);

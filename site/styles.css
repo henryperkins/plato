@@ -45,7 +45,6 @@
   --icon-swap-blur: 2px;
   --icon-swap-start-scale: 0.25;
   --icon-swap-ease: ease-in-out;
-  --highlight-turn: 450ms;
   /* The success checks sit beside text, so the lift stays within one line. */
   --check-opacity-dur: 500ms;
   --check-rotate-dur: 500ms;
@@ -142,7 +141,7 @@ h1 .brand, h2 .brand, .button .brand { font-weight: 800; }
 }
 .button.small { min-height: 2.75rem; padding: 0.5rem 1.125rem; font-size: 1rem; border-radius: 1.125rem 1.125rem 0.25rem 1.125rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.pitch .actions, .questions .actions, .band > .actions { margin-top: 1.875rem; }
+.questions .actions, .band > .actions { margin-top: 1.875rem; }
 .next { display: inline-block; padding-block: 0.5rem; min-height: 2.75rem; font-weight: 600; text-decoration: none; text-wrap: balance; }
 .next span, .unbroken { white-space: nowrap; }
 .next svg { vertical-align: -0.22em; }
@@ -165,26 +164,42 @@ h1 .brand, h2 .brand, .button .brand { font-weight: 800; }
 .skip { position: absolute; left: 1rem; top: 0.75rem; z-index: 2; padding: 0.75rem 1.25rem; border-radius: 0.5rem; background: #fff; color: var(--purple); font-weight: 600; transform: translateY(-200%); --focus: var(--yellow); } /* it shows over the purple header */
 .skip:focus { transform: none; }
 
-/* The sample exchange sits next to the introduction on wide screens. */
-.hero { display: grid; align-items: center; gap: clamp(1.75rem, 6vw, 5rem); padding-block: clamp(1rem, 4vw, 3.5rem) clamp(2.5rem, 5.5vw, 5rem); }
-.pitch h1 { font-size: clamp(min(2.75rem, 17vw), 1.6rem + 5.4vw, 5.75rem); line-height: 1; }
-.pitch .lead { max-width: 31rem; }
-.proof { max-width: 36rem; }
-.proof .coach { max-width: 30rem; font-size: clamp(1.25rem, 1rem + 0.6vw, 1.5rem); line-height: 1.35; }
+/* The first draft leads straight to the coach's reply in the replay. */
+.hero {
+  display: grid; align-items: center; gap: clamp(1.5rem, 5vw, 4.5rem);
+  padding-block: clamp(1.25rem, 4vw, 3rem) clamp(2rem, 5vw, 4.5rem);
+}
+.pitch h1 { font-size: clamp(min(2.625rem, 11vw), 1.5rem + 5vw, 5.375rem); line-height: 1.02; letter-spacing: -0.045em; }
+.pitch .lead { margin-top: 1rem; max-width: 29rem; }
+.proof {
+  --text: var(--ink);
+  --soft: var(--ink-soft);
+  --focus: var(--purple);
+  width: 100%; max-width: 35rem; padding: clamp(1.125rem, 3vw, 2.5rem);
+  border-radius: 1.25rem; background: #f5f5f4; color: var(--text);
+}
+.sample { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--purple); font-size: 1rem; font-weight: 600; }
+.sample span { flex: none; font-variant-numeric: tabular-nums; }
+.proof h2 { margin-top: 0.375rem; font-size: clamp(1.625rem, 2.75vw, 2.125rem); letter-spacing: -0.035em; }
+.proof figure { margin-block: clamp(1rem, 2vw, 1.5rem); }
+.proof figcaption { text-align: right; font-weight: 500; }
+.proof img { width: 24.3125rem; margin: 0.25rem 0 0 auto; }
+.proof .button {
+  width: 100%; justify-content: space-between; gap: 0.75rem;
+  padding: 1rem 0 0; text-align: left; color: var(--purple);
+  background: transparent; border: none; border-top: 1px solid var(--line); border-radius: 0;
+}
+.proof .button svg {
+  width: 2.75rem; height: 2.75rem; padding: 0.6875rem;
+  border-radius: 50%; color: #fff; background: var(--purple);
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+}
+.proof .button:hover { background: transparent; text-decoration: underline; }
+.proof .button:hover svg { background: var(--purple-deep); }
+.proof .button:focus-visible { border-radius: 0.25rem; }
 .coach .speaker { margin-bottom: 0.25rem; }
-.answer { margin: 1.25rem 0 0 auto; width: min(100%, 31rem); padding: 1.25rem clamp(1.25rem, 2vw, 1.75rem) 1.5rem; border-radius: var(--bubble); background: #fff; color: var(--ink); }
-.answer .speaker { color: var(--ink-soft); margin-bottom: 0.5rem; }
-.said li + li { margin-top: 1rem; }
-/* Balanced, because "pretty" has no effect on highlighted text and left the last word alone on a line. */
-.words { font-size: clamp(1.0625rem, 0.875rem + 0.45vw, 1.25rem); font-weight: 500; line-height: 1.5; letter-spacing: -0.01em; text-wrap: balance; }
-.shows { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.375rem; color: var(--purple); font: 500 0.9375rem/1.4 var(--sans); }
 .t-success-check { flex: none; }
 .t-success-check svg { display: block; overflow: visible; }
-.shows svg { width: 1.125rem; height: 1.125rem; fill: currentColor; }
-.shows path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.proof figcaption { margin-bottom: 1rem; text-wrap: balance; }
-.proof figcaption b { display: inline-block; font-weight: 600; color: var(--text); }
-.proof .fine { margin-top: 0.75rem; text-align: right; }
 
 mark {
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
@@ -192,33 +207,18 @@ mark {
   background: linear-gradient(var(--yellow), var(--yellow)) 0 50% / 100% 100% no-repeat;
 }
 
-/* Real screens, and the lesson's notes */
+/* The lesson builder example */
 .screen picture { display: block; }
-.frame { position: relative; }
-.frame, .illustrated .screen { max-width: 24rem; } /* the width of a phone, which is where these screens come from */
-.screen img, .frame img { width: 100%; border: 1px solid var(--line); border-radius: 0.75rem; }
+.illustrated .screen { max-width: 24rem; }
+.screen img { width: 100%; border: 1px solid var(--line); border-radius: 0.75rem; }
 .screen figcaption { margin-top: 0.875rem; }
-.pin, .notes h2::before {
-  display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%;
-  background: var(--ink); color: #fff; font: 600 0.8125rem/1 var(--sans); font-variant-numeric: tabular-nums;
-}
-.pin { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); translate: -50% -50%; box-shadow: 0 0 0 3px #fff; }
-.wide-only { display: none; }
-#lesson .screen { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
-.notes { display: grid; gap: 1.5rem; margin-top: 1.75rem; counter-reset: note; }
-.notes li { counter-increment: note; }
-.notes .frame { margin-block: 1rem 1.75rem; }
-.notes h2 { display: flex; align-items: center; gap: 0.625rem; font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
-.notes h2::before { content: counter(note); }
-.notes p, .reasons p, .after p, .who p { margin-top: 0.5rem; }
-.notes p { max-width: var(--line-length); }
-.ask { margin-top: 1rem; }
-.transcript { max-width: 34rem; margin-top: 0.5rem; }
-.transcript summary { padding-block: 0.875rem; color: var(--purple); font: 600 1.0625rem/1.4 var(--sans); letter-spacing: normal; }
-.transcript p { margin-top: 1rem; }
+.reasons p { margin-top: 0.5rem; }
+.reasons summary { padding-block: 0.875rem; color: var(--purple); font: 600 1.0625rem/1.4 var(--sans); letter-spacing: normal; }
 
 /* Further questions about the sample lesson */
 .questions { padding-block: clamp(2rem, 4vw, 3.5rem); }
+.questions > p { margin-top: 1.875rem; max-width: var(--line-length); }
+.questions > p + .actions { margin-top: 1rem; }
 details { border-bottom: 1px solid var(--rule); }
 details > div { min-height: 0; }
 details > div > :last-child { padding-bottom: 2rem; }
@@ -234,7 +234,7 @@ details[open] summary [data-icon="a"], details:not([open]) summary [data-icon="b
 .cases { display: grid; gap: 2.5rem; margin-top: 2rem; }
 .case { display: flex; flex-direction: column; gap: 1.125rem; }
 .case .coach { font-size: 1.1875rem; }
-.bubble { margin-left: clamp(0rem, 5vw, 3.5rem); padding: 1.125rem min(1.5rem, 7.5vw) 1.375rem; border-radius: var(--bubble); background: var(--purple); color: #fff; font-size: 1.1875rem; line-height: 1.55; }
+.bubble { text-wrap: balance; margin-left: clamp(0rem, 5vw, 3.5rem); padding: 1.125rem min(1.5rem, 7.5vw) 1.375rem; border-radius: var(--bubble); background: var(--purple); color: #fff; font-size: 1.1875rem; line-height: 1.55; }
 .bubble .speaker { color: var(--lilac); margin-bottom: 0.25rem; }
 .verdict { display: flex; align-items: center; gap: 0.75rem; margin-top: auto; padding-top: 0.25rem; font-size: 1.1875rem; }
 .verdict svg { flex: none; width: 1.625rem; height: 1.625rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -246,12 +246,12 @@ details .fine { margin-top: 2rem; max-width: 34rem; }
 /* Reasons: a plain list with rules between */
 .reasons { margin-top: clamp(2rem, 3.5vw, 3rem); border-bottom: 1px solid var(--rule); }
 .reasons li { padding-block: 1.625rem; border-top: 1px solid var(--rule); }
-:is(.reasons, .after, .policy) h2 { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem); }
-:is(.reasons, .after) p { max-width: var(--line-length); }
+:is(.reasons, .policy) h2 { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem); }
+.reasons :is(p, details) { max-width: var(--line-length); }
 .reasons p + p { margin-top: 0.75rem; }
-.reasons p:has(a) + p { margin-top: 1.5rem; } /* a link closes its own paragraph */
-:is(.reasons, .after) p a { display: block; width: fit-content; margin-block: 0.25rem -0.5625rem; padding-block: 0.5625rem; }
-.after { padding-block: 1.625rem; }
+.reasons details { border: 0; }
+.reasons details > div > :last-child { padding-bottom: 0; }
+.reasons li > p a { display: block; width: fit-content; margin-block: 0.25rem -0.5625rem; padding-block: 0.5625rem; }
 .status { margin-top: 1rem; max-width: 34rem; } /* smaller text, so a shorter line */
 
 /* Open source: jump links and disclosures in the same reading order at every size. */
@@ -264,7 +264,9 @@ details .fine { margin-top: 2rem; max-width: 34rem; }
 .opening .open-links { gap: 0 0.875rem; margin-top: 0.75rem; font-size: 0.9375rem; }
 
 /* A full policy: the same columns, with lists, and a table that stacks on a phone */
-.policy .lead { margin-block: 1.25rem clamp(2rem, 3.5vw, 3rem); }
+.policy .lead { margin-top: 1.25rem; }
+.policy a { scroll-margin-block: 0.5rem; } /* leave room for the focus outline after reflow */
+.policy > .open-links { margin-bottom: 1.5rem; }
 .policy section { padding-block: 1.625rem; border-top: 1px solid var(--rule); }
 .policy section:last-of-type { border-bottom: 1px solid var(--rule); }
 .policy section > div { margin-top: 0.5rem; max-width: var(--line-length); }
@@ -295,16 +297,23 @@ details .fine { margin-top: 2rem; max-width: 34rem; }
 }
 
 /* Who it's for */
-.who { display: grid; gap: 2rem; }
-.who > div { display: flex; flex-direction: column; align-items: start; }
-.who p { max-width: 34rem; margin-bottom: 0.75rem; }
-.who .next { margin-top: auto; }
-.why, .leaders { display: grid; gap: 1rem; }
-.why { padding-block: clamp(2.25rem, 4.5vw, 4rem) clamp(2.75rem, 5.5vw, 5rem); border-top: 1px solid var(--rule); }
-.why .quote blockquote { font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem); line-height: 1.25; letter-spacing: -0.02em; }
-.why .quote + p { margin-block: 1.5rem 0.75rem; max-width: var(--line-length); }
-.leaders { padding-block: clamp(2rem, 4vw, 3.5rem); }
-.leaders p { max-width: var(--line-length); }
+.who > div { display: grid; align-items: center; gap: 0.375rem; padding-block: 1.25rem; }
+.who > div + div { border-top: 1px solid var(--line); }
+.who p { max-width: 34rem; }
+.who .next { justify-self: start; }
+#who { padding-block: 0.75rem; }
+.waitlist { border: 0; }
+.waitlist summary {
+  width: fit-content; min-height: 2.75rem; padding-block: 0.5rem; gap: 0.5rem;
+  font: 500 0.9375rem/1.4 var(--sans); letter-spacing: normal; color: var(--purple);
+}
+.waitlist summary::after { content: "+"; font-size: 1.25rem; }
+.waitlist[open] summary::after { content: "−"; }
+.waitlist p { color: var(--soft); font-size: 1rem; }
+#who + .tint .questions { padding-block: 0.75rem; }
+#why { border-bottom: none; }
+#why .quote, #why .quote + p { max-width: var(--line-length); }
+#why .quote + p { margin-top: 1rem; }
 
 /* The form: your message goes in the learner's bubble */
 .contact { display: grid; gap: 2rem; }
@@ -354,7 +363,7 @@ fieldset[aria-invalid=true] .choices label { border-color: var(--error); box-sha
 
 @media (max-width: 25rem) {
   .button.small { font-size: 0.9375rem; padding-inline: 0.875rem; }
-  .pitch .button { padding-inline: 0.875rem; font-size: 1rem; }
+  .proof .button { font-size: 1rem; }
 }
 
 @media (max-width: 29.99rem) {
@@ -376,82 +385,48 @@ fieldset[aria-invalid=true] .choices label { border-color: var(--error); box-sha
   summary { justify-content: start; gap: 0.5rem; }
   .illustrated { grid-template-columns: minmax(0, 1fr) min(24rem, 50%); gap: 2.5rem; }
   .cases { grid-template-columns: 1fr 1fr; gap: 3rem clamp(2.5rem, 6vw, 5rem); }
-  .reasons li, .after, .policy section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 2rem; }
-  :is(.reasons, .after) p { grid-column: 2; }
-  :is(.reasons, .after) h2 + p { margin-top: 0; }
+  .reasons li, .policy section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 2rem; }
+  .reasons li > :is(p, details) { grid-column: 2; }
+  .reasons h2 + p { margin-top: 0; }
   .reasons ~ .actions, .policy section ~ .actions, .open > .policy + .actions { margin-left: calc((100% - 2rem) * 5 / 12 + 2rem); } /* under the second column */
   .policy section > div { margin-top: 0; }
   .policy section > div:has(> table) { container: policy-table / inline-size; }
-  .who > div, .why, .leaders { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); column-gap: 3rem; }
-  .who p, .who .next { grid-column: 2; }
-  .who p { margin-top: 0; }
-  .why { align-items: baseline; }
-  .leaders { align-items: center; }
-}
-
-@media (min-width: 48rem) and (width < 62rem) {
-  /* The lesson is still in three pictures, each beside its notes. */
-  #lesson { display: flow-root; }
-  #lesson .screen, .notes .frame { float: left; width: min(24rem, 50%); margin: 0 2.5rem 2.5rem 0; }
-  #lesson .screen, .notes { margin-top: 2rem; }
-  .notes { display: block; }
-  .notes p { max-width: none; }
-  .notes li + li { margin-top: 1.5rem; }
-  .notes li:has(.frame) { clear: left; }
+  .who > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1.15fr);
+    gap: clamp(1.25rem, 3vw, 3rem); padding-block: 1.5rem;
+  }
+  .who .next { justify-self: end; }
 }
 
 @media (min-width: 62rem) {
-  /* The whole lesson in one picture. Any narrower, and its text is too small to read. */
-  .frame, .illustrated .screen { max-width: none; }
+  .illustrated .screen { max-width: none; }
   .illustrated { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem; }
-  .wide-only { display: revert; }
-  .pin { display: grid; }
-  .phone-only { display: none; }
-  .notes { grid-template-columns: repeat(4, 1fr); gap: 2.25rem; margin-top: 2.5rem; }
-  .notes h2 { display: block; }
-  .notes h2::before { margin-bottom: 0.875rem; }
-  .pin, .notes h2::before { width: 1.875rem; height: 1.875rem; font-size: 0.9375rem; }
   .contact { grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 5rem; }
   .contact-form { grid-area: 1 / 2 / 3 / 3; }
-  .who { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 3.5rem); }
-  .who > div { display: flex; }
-  .who p { margin-top: 0.5rem; }
-}
-
-@media (min-width: 62rem) and (hover: hover) {
-  /* Pointing at a note picks out its number on the screen. */
-  .notes li:hover h2::before,
-  #lesson:has(.notes li:nth-child(1):hover) :nth-child(1 of .pin.wide-only),
-  #lesson:has(.notes li:nth-child(2):hover) :nth-child(2 of .pin.wide-only),
-  #lesson:has(.notes li:nth-child(3):hover) :nth-child(3 of .pin.wide-only),
-  #lesson:has(.notes li:nth-child(4):hover) :nth-child(4 of .pin.wide-only) { background: var(--purple); scale: var(--pop, 1); }
 }
 
 @media (forced-colors: active) {
   /* Keep the white wordmark on its own background, even on a light canvas. */
+  .proof .button svg { border: 1px solid ButtonText; }
   .logo img { forced-color-adjust: none; background: var(--purple); box-shadow: 0 0 0 0.25rem var(--purple); }
   /* The highlighter's gradient disappears in forced colors. */
   mark { background: Mark; color: MarkText; }
-  .shows path { stroke: Canvas; }
   input[type=radio], input[type=checkbox] { appearance: auto; }
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 
-  /* The one moment to watch: a highlighter goes over the words that counted, and
-     each gets its tick. motion.js holds each line until it's on the screen, and sets
-     --wait so they take turns. Without it, --i does. */
+  /* In the grading example, wait until the words and tick are in view. */
   .waiting { --highlighter: paused; }
-  .said li, .case {
-    --highlight-start: calc(250ms + var(--wait, calc(var(--i, 0) * var(--highlight-turn))));
+  .case {
+    --highlight-start: 250ms;
     --check-start: calc(var(--highlight-start) + 400ms);
   }
   mark { animation: highlight 0.85s var(--ease) var(--highlight-start) backwards var(--highlighter, running); }
   @keyframes highlight { from { background-size: 0% 100%; } }
 
   /* transitions.dev success check. Each stroke length is getTotalLength() rounded up. */
-  .shows { --check-length: 15; }
   .verdict { --check-length: 23; }
   .t-success-check {
     display: inline-block;
@@ -529,9 +504,6 @@ fieldset[aria-invalid=true] .choices label { border-color: var(--error); box-sha
     .arrow-stem { transform: scaleX(0); transition: transform var(--learn-out) var(--learn-ease); }
     .t-learn:hover .arrow-stem { transform: scaleX(1); transition-duration: var(--learn-in); }
   }
-
-  #lesson { --pop: 1.2; }
-  .pin, .notes h2::before { transition: background-color 0.18s, scale 0.18s var(--ease); }
 
   /* A single grid row lets the answer push the next question down as it opens. */
   details::details-content {

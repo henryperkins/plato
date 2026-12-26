@@ -49,43 +49,27 @@ document.addEventListener('focusin', ({ target: link }) => {
   }, { once: true });
 });
 
-// Each line waits until its words and its tick are both on the screen. There's one
-// highlighter, so lines that arrive together take turns. Without this script they
-// play as soon as the page loads or an answer opens.
-const WHOLE = 0.99;
-const lines = new Map();
-const onScreen = new Set();
-let free = 0;
-
-const watch = new IntersectionObserver((entries) => {
-  for (const { intersectionRatio, target } of entries) {
-    if (intersectionRatio >= WHOLE) onScreen.add(target);
-    else onScreen.delete(target);
-  }
-  const now = performance.now();
-  for (const [line, [words, tick]] of lines) {
-    // With large text on a phone held sideways, a line can fill the screen. Its tick is enough then.
-    const height = tick.getBoundingClientRect().bottom - words.getBoundingClientRect().top;
-    const fills = height > innerHeight * 0.75;
-    if (!onScreen.has(tick) || !(fills || onScreen.has(words))) continue;
-    // Safari can run this script before the styles arrive, so read this only now.
-    const turn = parseFloat(getComputedStyle(line).getPropertyValue('--highlight-turn')) || 450;
-    const wait = Math.max(0, free - now);
-    free = now + wait + turn;
-    line.style.setProperty('--wait', `${wait}ms`);
-    line.classList.remove('waiting');
-    lines.delete(line);
-    watch.unobserve(words);
-    watch.unobserve(tick);
-  }
-}, { rootMargin: '2px', threshold: WHOLE }); // a line can end partway through a pixel
-
-for (const mark of document.querySelectorAll('mark')) {
-  const line = mark.closest('.said li, .case');
-  const parts = [mark.parentElement, line.lastElementChild];
-  lines.set(line, parts);
-  line.classList.add('waiting');
-  for (const part of parts) watch.observe(part);
+// Highlight the grading example once both the answer and its check are in view.
+for (const mark of document.querySelectorAll('.case mark')) {
+  const example = mark.closest('.case');
+  const words = mark.parentElement;
+  const verdict = example.querySelector('.verdict');
+  const visible = new Set();
+  const watch = new IntersectionObserver((entries) => {
+    for (const { intersectionRatio, target } of entries) {
+      if (intersectionRatio >= 0.99) visible.add(target);
+      else visible.delete(target);
+    }
+    // On a short screen with large text the whole answer may never fit.
+    const tall = verdict.getBoundingClientRect().bottom - words.getBoundingClientRect().top > innerHeight * 0.75;
+    if (visible.has(verdict) && (tall || visible.has(words))) {
+      example.classList.remove('waiting');
+      watch.disconnect();
+    }
+  }, { rootMargin: '2px', threshold: 0.99 });
+  example.classList.add('waiting');
+  watch.observe(words);
+  watch.observe(verdict);
 }
 
 // Native details owns the open state, including keyboard and find-in-page.

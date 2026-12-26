@@ -4,9 +4,9 @@ The public website explains **plato** to educators, employers and learners, and 
 
 | Page | Contents |
 | --- | --- |
-| [Home](index.html) | What **plato** is, a sample exchange, uses for each audience, why it exists and the link to AI Leaders |
-| [How it works](how-it-works.html) | A lesson in screenshots, answers about grading and personalization, and the [lesson builder](how-it-works.html#builder) |
-| [Research](research.html) | Six recent studies behind how **plato** teaches, what they leave open, and the reason and risk behind keeping lessons short |
+| [Home](index.html) | A first draft that leads into the replay, links for each audience and the story behind **plato** |
+| [How it works](how-it-works.html) | A five-step replay of Reach Three, answers about grading and personalization, and the [lesson builder](how-it-works.html#builder) |
+| [Research](research.html) | Four teaching choices with expandable summaries of six recent studies and their limits |
 | [Open source](open-source.html) | The license and self-hosting requirements, who can see learner records and what goes to Bedrock, and links to Data Trace documentation and public tests |
 | [Talk to us](contact.html) | The inquiry and meeting-request form, and how 11:11 Philosopher's Group began |
 | [Privacy](privacy.html) | A draft policy for this website and its contact form |
@@ -32,14 +32,14 @@ The site is ready for review. These decisions still need a person before launch.
 - [ ] **Where inquiries go.** See "Connect the form". Confirm who replies and how soon, then say so on the contact page. `1111@philosophers.group` is a placeholder until someone confirms it. If it stays, name addy.io in `privacy.html`, because that service forwards the domain's mail (its MX records, December 22, 2026).
 - [ ] **Educators and employers.** Confirm what the team offers each group, who hosts the classroom and what it costs.
 - [ ] **AI Leaders count.** The homepage gives no number. [Blake's November post](https://philosophers.group/leading-with-purpose-lets-turn-social-action-into-living-wage-careers/) says 1,813 learners joined AI Leaders, not that they all used **plato**. The [cohort report](https://ai-leaders.org/report) distinguishes applicants, people who joined **plato** and Slack, and active learners. Ask Blake how many learned on **plato**, and add that number if it helps.
-- [ ] **Quotes.** Every page quotes Blake Bertuccelli-Booth from [philosophers.group](https://philosophers.group), at Henry's request (2026-12-22). Ask Blake to approve the choices and how each one is introduced.
+- [ ] **Quotes.** Each of the five main pages quotes Blake Bertuccelli-Booth from [philosophers.group](https://philosophers.group), at Henry's request (2026-12-22). Ask Blake to approve the choices and how each one is introduced.
 - [ ] **Lesson time.** Recheck the estimate around December 28, 2026. Use the method below and update `client/tests/site.test.js` with the date and median when revising the estimate. The app still gives its 20-minute design target in the [invitation email](../server/src/lib/notifications.js), the [Getting Started lesson](../client/prompts/lessons/getting-started.md) and the [main README](../README.md). Decide whether those should change, because someone who reads the site and then accepts an invitation sees both numbers.
 - [ ] **Copy and claims.** The sources are listed below. The team hasn't approved the wording, the six studies, or the yellow, which is new to the brand. The studies replaced three from 1989, 1994 and 2011 on December 22, 2026, because the team asked for research from about the last five years.
-- [ ] **This website's privacy policy.** `privacy.html` is a draft. It describes what the website does, and each dashed box (`class="todo"`) is something only the team can settle: who reads messages, how long they're kept, how to have one deleted, and the approval and date. If an outside service will receive the messages, name it under "Who gets it".
+- [ ] **This website's privacy policy.** `privacy.html` is a draft. It describes what the website does, and each dashed box (`class="todo"`) is something only the team can settle: who reads messages, how long they're kept, how to have one deleted, and the approval and date. Name any outside service that receives messages in the "Who gets it?" section.
 - [ ] **AI Leaders' privacy policy.** `ai-leaders-privacy.html` is a draft too, and each bold bracket is a gap for the team. It's separate because it doesn't cover this website or its form. `client/tests/site.test.js` fails if the "Not in effect" line goes while a bracket is left. Once the policy is in effect, link it beside "Apply to AI Leaders" on the homepage and in `how-it-works.html`.
-- [ ] **Who runs AI Leaders.** The homepage says the University of Illinois Chicago Open Source Fund does, from the report on ai-leaders.org. The policy draft leaves the organization blank. Settle it, and make the two agree.
+- [ ] **Who runs AI Leaders.** The report on ai-leaders.org names the University of Illinois Chicago Open Source Fund. Confirm the organization for the policy draft before naming it on the website.
 - [ ] **Learners' data.** Keep the disclosure at [Learner data](open-source.html#data). The footer's **Website privacy policy** covers this site and the contact form. As of December 25, 2026, [plato.courses/privacy](https://plato.courses/privacy) still says there is no tracking. Link to it for more detail once the corrected app copy is live.
-- [ ] **Demo video.** If one becomes available, "One lesson, start to finish" in `how-it-works.html` is the place for it.
+- [ ] **Demo video.** If one becomes available, offer it alongside the replay in `how-it-works.html`.
 - [ ] **The link back from ai-leaders.org.** When arranging it, ask the site owner to correct the MIT reference to [AGPL-3.0](../LICENSE) for **plato**.
 
 ## Connect the form
@@ -83,17 +83,21 @@ npx cf@1.3.0 deploy .                                 # the live website
 - The pages load nothing from other websites, and `_headers` enforces it. A script, font, image or request from somewhere else needs a change there and in `privacy.html`. Inline scripts are blocked too.
 - `motion.js` enables touch feedback on all pages, holds each highlight until its whole line is on the screen and animates the expandable answers. Their chevrons follow the `open` attribute in `styles.css`. The navigation, answers and highlights work without JavaScript.
 - `site.js` runs the contact form. It keeps an unsent message in the tab's `sessionStorage`, so a reload doesn't erase it, and stores nothing else. The native inputs control their own checkmarks and radio dots. The send button only shows success after the inbox accepts the message. The copy button only shows a check after the clipboard accepts the text.
-- Each objective check draws as its sentence is highlighted. When several lines arrive together, `motion.js` sets `--wait` on each so they take turns. Without JavaScript, the row’s `--i` value sets the order. If you change a check’s SVG path, set its `--check-length` to `Math.ceil(path.getTotalLength())` in `styles.css`.
-- Keep motion inside the `prefers-reduced-motion: no-preference` blocks in `styles.css` and `contact.css`. Outside the sample lesson, motion is quick feedback.
+- In the grading example the check draws as the quoted sentence is highlighted. If you change a check’s SVG path, set its `--check-length` to `Math.ceil(path.getTotalLength())` in `styles.css`.
+- Keep motion inside `prefers-reduced-motion: no-preference` blocks. Keep feedback brief.
 - The name is always `<b class="brand">plato</b>`: bold, lowercase, and the boldest word in its sentence. Titles and alt text stay plain.
 - For quotes and background that aren't about **plato** itself, start with the blog at [philosophers.group](https://philosophers.group) (Henry, 2026-12-22). Quote the published words exactly, name the author and link to the post. `client/tests/site.test.js` lists every quote.
 - Cite studies from about the last five years (team feedback, 2026-12-22). Read the whole paper first, say what it leaves open as well as what it found, and check that it hasn't been corrected or retracted. If no recent study supports a sentence, change the sentence. `client/tests/site.test.js` checks each study's link and year.
-- Serif type is the coach speaking, so quotes from people are in Geist. The yellow highlights explain the sample on this site. The app doesn't highlight the learner's words.
-- The screenshots are the real app with a sample lesson. The conversations and the learner's profile were written for this site, and the captions say so. Keep that true if you replace them. The sample coach follows the real coach's rules in `client/prompts/coach.md`: at most four sentences, one question, and never the answer.
-- To retake a phone screenshot, run the app with a throwaway database, open the page at a phone's width and crop to the part you need. Add its width in the app to `e2e/tests/site.spec.js`, which checks that the text is big enough to read on a phone.
-- From 62rem (992 px), the whole lesson is in one screenshot, with the notes below. Narrower screens get it in three: the opening, the revision and the completed objectives, each with the notes it illustrates. The profile and lesson builder switch to their phone screenshots at the same width. The numbers on the screenshots (`.pin`) match the notes. If you replace a screenshot, set `--x` and `--y`, in percent, so its numbers sit beside the right moment.
-- Keep the opening phone screen and the full lesson in one `<picture>` so the browser downloads just the version it needs. Keep the optional text transcript and the screen reader descriptions in sync with the lesson screenshots.
-- Keep the lesson builder open by default so the homepage link takes educators straight to the example without JavaScript.
+- Serif type is the coach speaking, so quotes from people are in Geist. The yellow highlight explains the grading example. The app doesn't highlight the learner's words.
+
+### Reach Three replay
+
+The five slides in `how-it-works.html` show excerpts captured in **plato**. The live coach responded to a fictional outreach draft. No one was contacted. The learner met **2 of 3 goals** at this point in the lesson. Keep private details and account names out of every capture.
+
+- The homepage shows the first draft. Keep its title, image, alt text and slide count in sync with the replay. “See the coach’s feedback” goes to `how-it-works.html#feedback` on slide two. “How it works” in the main navigation starts on slide one. Check both routes, including with JavaScript disabled.
+- Keep the images in `assets/replay/` in story order — `first-draft.png`, `coach.png`, `detail.png`, `revision.png`, `goals.png`. Match each image's alt text to the visible exchange. Include both messages in `detail.png` and identify which goals were met in `goals.png`.
+- `lesson.js` and `lesson.css` let visitors advance at their own pace. Test the controls, arrow keys and horizontal swipes. Check that all five steps appear in order with JavaScript off and in print.
+- The lesson builder starts closed. With JavaScript, a link to `#builder` opens it. Without JavaScript, visitors can expand it themselves. Keep the sample builder's phone and desktop screenshots together in a `<picture>`. Use a throwaway database when retaking them and check legibility on a phone.
 
 `client/tests/site.test.js` checks claims against the app's grading rules, lesson limits, AI model, license, permissions and privacy page. It also checks navigation, links, what the privacy policies say about the form and about **plato**, and the Cloudflare settings. The [browser tests](../e2e/README.md) serve the site under `/about/` with the headers from `_headers`, run axe on every page, and check small screens, line lengths, tap targets, keyboard use, motion, navigation without JavaScript and the form.
 
@@ -115,7 +119,7 @@ npx cf@1.3.0 deploy .                                 # the live website
 | No cookies or analytics on this website, and nothing loaded from other websites | The files in this folder, and the browser tests that record every request |
 | Amazon doesn't use prompts or replies to train models | [Amazon Bedrock security and privacy](https://aws.amazon.com/bedrock/security-privacy-responsible-ai/) |
 | The AI Leaders application asks for details including phone number, employment status and learning goals | [The form on ai-leaders.org](https://ai-leaders.org/#apply), which gets these questions from plato.courses' [public field definitions](https://plato.courses/v1/user-fields) |
-| AI Leaders is a free micro-credential run by the University of Illinois Chicago Open Source Fund | The report on ai-leaders.org |
+| AI Leaders offers a free micro-credential in AI literacy and leadership | The report on ai-leaders.org |
 | The coach uses a proprietary model, and self-hosting requires Bedrock access for live lessons | `SERVICES.model` in `client/src/lib/transparency.js` and [the setup guide](../README.md#ai-provider) |
 | The model decision, Data Trace's grading evidence and public tests | [`docs/MODEL_SELECTION.md`](../docs/MODEL_SELECTION.md), the `verdict` view in `client/src/lib/traceView.js`, [`docs/AGENT_EVALS.md`](../docs/AGENT_EVALS.md), and [`evals/results`](../evals/results/) |
 | The coach guides and leaves the answer to the learner | "Scaffold, don't solve" in `client/prompts/coach.md` |
@@ -130,7 +134,6 @@ npx cf@1.3.0 deploy .                                 # the live website
 | Short lessons are the team's own choice, cognitive load, and the risk of fragments | [**plato**'s Microlearning](https://philosophers.group/platos-microlearning/) |
 | The coach can connect lessons in the same unit | "Course progress" in `docs/ARCHITECTURE.md` |
 | The question behind **plato**, and why it came from building AI Leaders | [**plato** – Better Education for Everyone](https://philosophers.group/plato-agentic-classroom/), April 2026 |
-| Where AI Leaders' learners live | [Leading with Purpose](https://philosophers.group/leading-with-purpose-lets-turn-social-action-into-living-wage-careers/), November 2026 |
 | Why **plato** checks for copied wording | [PSA: **plato** Is Bold and Lowercase](https://philosophers.group/psa-__plato__-is-bold-and-lowercase-test-economy-tier-models-and-apps-using-them/), November 2026 |
 | “The day one passes, we’ll use it.” | [The Open Source Frontier Gap Is an AI Safety Gap](https://philosophers.group/the-open-source-frontier-gap-is-an-ai-safety-gap/), December 2026 |
 | 11:11 Philosopher's Group is a nonprofit that began in New Orleans in 2021 as a Sunday meetup at 11:11 AM | [The blog's homepage](https://philosophers.group/) and the [origin story](https://philosophers.notion.site/origin) it links to |

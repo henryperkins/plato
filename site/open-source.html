@@ -38,8 +38,8 @@
   <main id="main" tabindex="-1">
     <section class="wrap band open" id="open" aria-labelledby="title">
       <div class="opening">
-        <h1 id="title">What’s open about <b class="brand">plato</b>?</h1>
-        <p class="lead">The application is open source. The coach uses Claude Haiku 5.5, a proprietary model served through Amazon Bedrock.</p>
+        <h1 id="title">Open source and learner data</h1>
+        <p class="lead"><b class="brand">plato</b> is open source. The coach uses Claude Haiku 5.5, a proprietary model served through Amazon Bedrock.</p>
         <nav class="open-links" aria-label="On this page">
           <a href="#source">Source code</a>
           <a href="#data">Learner data</a>
@@ -51,12 +51,12 @@
         <section id="source" aria-labelledby="source-title" tabindex="-1">
           <h2 id="source-title">Source code</h2>
           <div>
-            <p>You can read, change or host the software under the <a href="https://github.com/1111philo/plato/blob/main/LICENSE">GNU AGPL-3.0 or later</a>. To run the coach on your own installation, you need an AWS account with Bedrock access. AWS charges for model use.</p>
+            <p>Read, change or host <b class="brand">plato</b> under the <a href="https://github.com/1111philo/plato/blob/main/LICENSE">GNU AGPL-3.0 or later</a>. To host the coach yourself, you need an AWS account with Bedrock access. AWS charges for model use.</p>
             <p class="open-links">
-              <a href="https://github.com/1111philo/plato">View source on GitHub</a>
-              <a href="https://github.com/1111philo/plato/blob/main/README.md#quick-start">Self-hosting quick start</a>
+              <a href="https://github.com/1111philo/plato">Code on GitHub</a>
+              <a href="https://github.com/1111philo/plato/blob/main/README.md#quick-start">Self-hosting guide</a>
             </p>
-            <p>In the <a href="https://github.com/1111philo/plato/blob/main/docs/MODEL_SELECTION.md#december-2026-claude-haiku-55-and-the-open-source-rule">model comparison</a>, Claude gave away fewer answers but left more finished lessons open than the previous model. An open replacement needs to handle screenshots and pass the lesson tests, with weights, training data and code anyone can inspect.</p>
+            <p>An <a href="https://github.com/1111philo/plato/blob/main/docs/MODEL_SELECTION.md#december-2026-claude-haiku-55-and-the-open-source-rule">open replacement for Claude</a> must have public code, training data and weights, handle screenshots and pass our lesson tests.</p>
             <figure class="quote">
               <blockquote cite="https://philosophers.group/the-open-source-frontier-gap-is-an-ai-safety-gap/">
                 <p>“The day one passes, we’ll use it.”</p>
@@ -69,11 +69,12 @@
         <section id="data" aria-labelledby="data-title" tabindex="-1">
           <h2 id="data-title">Learner data</h2>
           <div>
-            <h3>Who can read your lesson records</h3>
-            <p>Your account holds your lesson conversations, screenshots, progress and learner profile. Classroom administrators and testers (a read-only role) can review those records in logged sessions. Educators can see your progress but can’t open your conversations or profile.</p>
-            <h3>What goes to Amazon</h3>
-            <p>Bedrock receives recent messages and context about your lesson and profile. It also receives screenshots you attach and text from pages <b class="brand">plato</b> opens through links in your message. <a href="https://aws.amazon.com/bedrock/security-privacy-responsible-ai/">Amazon says it doesn’t use those inputs or replies to train models</a>.</p>
-            <h3>What activity is recorded</h3>
+            <h3>Who can see your work?</h3>
+            <p>Educators can see your progress but can’t open your conversations or profile.</p>
+            <p>Classroom administrators and testers can review your conversations, screenshots, progress and profile. Each session is logged. Testers have read-only access.</p>
+            <h3>What does Amazon receive?</h3>
+            <p>Bedrock receives recent messages and context about your lesson and profile. It also gets screenshots you attach and text from pages <b class="brand">plato</b> opens through links in your message. <a href="https://aws.amazon.com/bedrock/security-privacy-responsible-ai/">Amazon says it doesn’t use those inputs or replies to train models</a>.</p>
+            <h3>What activity is recorded?</h3>
             <p><b class="brand">plato</b> uses no outside analytics or advertising. It keeps its own records of sign-ins, lesson activity and opened notifications.</p>
           </div>
         </section>
@@ -81,13 +82,13 @@
         <section id="trace" aria-labelledby="trace-title" tabindex="-1">
           <h2 id="trace-title">Data Trace</h2>
           <div>
-            <p>In a lesson, open <strong>Overview</strong>, choose <strong>Data Trace</strong> and select <strong>Start trace</strong> to see what the AI received and how the reply was checked. For example, a trace could show that the reviewer quoted “Freezer 2 is at 20 degrees” and that those words were found in the learner’s message.</p>
-            <p class="open-links"><a href="https://github.com/1111philo/plato/blob/main/docs/HOW_IT_WORKS.md">AI agent guide on GitHub</a></p>
+            <p>In a lesson, open <strong>Overview</strong>, then <strong>Data Trace</strong>. Select <strong>Start trace</strong> to see what the AI received and how its reply was checked.</p>
+            <p class="open-links"><a href="https://github.com/1111philo/plato/blob/main/docs/HOW_IT_WORKS.md">How the AI works</a></p>
             <h3>Public grading tests</h3>
-            <p>The tests compare the coach’s replies with expected results in simulated lessons. They use no real learners’ conversations.</p>
+            <p>Tests use simulated conversations to check how the coach grades.</p>
             <p class="open-links">
               <a href="https://github.com/1111philo/plato/blob/main/docs/AGENT_EVALS.md#how-one-test-works">How the tests work</a>
-              <a href="https://github.com/1111philo/plato/tree/main/evals/results">Browse evaluation results</a>
+              <a href="https://github.com/1111philo/plato/tree/main/evals/results">Test results</a>
             </p>
           </div>
         </section>
